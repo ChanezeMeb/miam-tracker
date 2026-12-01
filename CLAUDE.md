@@ -62,7 +62,7 @@ Quand un choix est fait, le déplacer dans « Retenu ».
 - Noms de fichiers en `kebab-case`, composants en `PascalCase`
 - Code et noms de variables en anglais, textes de l'interface en français
 - Commits au format Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`)
-- Branches : `feature/<nom>` ou `fix/<nom>` créées **depuis `dev`**, merge dans `dev` par PR relue par l'autre développeuse (CI verte obligatoire)
+- Branches : `feat/<nom>` (nouvelle fonctionnalité) ou `fix/<nom>` (correction de bug) créées **depuis `dev`**, merge dans `dev` par PR relue par l'autre développeuse (CI verte obligatoire)
 - `dev` = intégration / staging (branche par défaut) ; `main` = production, ne reçoit que des PR depuis `dev`. Ne jamais pousser directement sur `dev` ni sur `main`, ni créer une PR d'une feature vers `main`
 - Correctif urgent en production : `fix/<nom>` depuis `main`, PR vers `main`, puis fusionner `main` dans `dev`
 - Suivi des tâches sur Notion (pas dans le repo)

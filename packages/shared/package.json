@@ -1,0 +1,13 @@
+{
+  "name": "@miam/shared",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "private": true,
+  "type": "module",
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChanezeMeb/miam-tracker.git"
+  }
+}

@@ -95,11 +95,11 @@ cd miam-tracker
 - **Branches** :
 
   ```
-  feature/xxx ──PR──► dev ──PR de release──► main
-  (travail)          (staging : on teste)   (production)
+  feat/xxx ──PR──► dev ──PR de release──► main
+  (travail)        (staging : on teste)   (production)
   ```
 
-  - `feature/<nom>` et `fix/<nom>` partent de `dev` et y reviennent par Pull Request
+  - `feat/<nom>` (nouvelle fonctionnalité) et `fix/<nom>` (correction de bug) partent de `dev` et y reviennent par Pull Request
   - `dev` (branche par défaut) : intégration et staging. PR obligatoire, relue par l'autre, CI verte, pas de push direct
   - `main` : production. Ne reçoit que des PR depuis `dev` (releases), CI verte, pas de push direct
   - Correctif urgent en production : `fix/<nom>` depuis `main`, PR vers `main`, puis fusion de `main` dans `dev`
