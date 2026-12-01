@@ -42,12 +42,12 @@ Inspiration : ce qu'on aime dans MyFitnessPal, Yazio, Foodvisor, Lifesum, Lose I
 
 ## Stack
 
-**Architecture retenue (« comme au taff »)** : front React séparé + API Express séparée + PostgreSQL + Prisma, en JavaScript.
+**Architecture retenue (« comme au taff »)** : front React séparé + API Express séparée + PostgreSQL + Prisma, en TypeScript.
 
 | Couche | Décision |
 |--------|----------|
 | Architecture | Front séparé + API Node.js séparée ✅ |
-| Langage | JavaScript ✅ |
+| Langage | TypeScript (mode `strict`), front et back ✅ |
 | Type d'application | PWA (web installable) pour commencer ; appli mobile plus tard avec Capacitor ✅ |
 | Front | React + Vite ✅ |
 | API | Express ✅ |
