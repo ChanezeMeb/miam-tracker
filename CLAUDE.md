@@ -15,13 +15,13 @@ Priorité : avancer vite avec un code simple, lisible et cohérent. Pas de sur-i
 ### Retenu ✅
 
 - **Architecture** : front React séparé + API séparée (pas de Next.js, pas de Supabase)
-- **Langage** : JavaScript (modules ES : `import` / `export`), front et back
+- **Langage** : TypeScript en mode `strict`, front et back (modules ES : `import` / `export`)
 - **Type d'application** : PWA (web installable) pour commencer ; appli mobile plus tard avec Capacitor (même code React)
 - **Front** : React + Vite
 - **API** : Node.js + Express
 - **Base de données** : PostgreSQL
 - **ORM** : Prisma (le schéma de référence sera `schema.prisma`)
-- **Structure** : un seul repo (monorepo) : `apps/web`, `apps/api`, `packages/shared` (code partagé, ex. schémas de validation)
+- **Structure** : un seul repo (monorepo) : `apps/web`, `apps/api`, `packages/shared` (code partagé : types TypeScript et schémas de validation Zod)
 - **Données nutritionnelles** : Open Food Facts (produits) + Ciqual de l'ANSES (aliments bruts)
 - **Inscription des proches** : sur invitation d'une admin pour commencer
 - **Validation des entrées** : Zod (pressenti)
@@ -57,12 +57,14 @@ Quand un choix est fait, le déplacer dans « Retenu ».
 
 ## Conventions de code
 
-- JavaScript moderne, modules ES (`import` / `export`)
+- TypeScript strict, pas de `any` sauf justification en commentaire
+- Modules ES (`import` / `export`)
+- Types partagés entre le front et l'API dans `packages/shared` (de préférence déduits des schémas Zod avec `z.infer`)
 - Composants React fonctionnels
 - Noms de fichiers en `kebab-case`, composants en `PascalCase`
 - Code et noms de variables en anglais, textes de l'interface en français
 - Commits au format Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`)
-- Branches : `feature/<nom>` ou `fix/<nom>` créées **depuis `dev`**, merge dans `dev` par PR relue par l'autre développeuse (CI verte obligatoire)
+- Branches : `feat/<nom>` (nouvelle fonctionnalité) ou `fix/<nom>` (correction de bug) créées **depuis `dev`**, merge dans `dev` par PR relue par l'autre développeuse (CI verte obligatoire)
 - `dev` = intégration / staging (branche par défaut) ; `main` = production, ne reçoit que des PR depuis `dev`. Ne jamais pousser directement sur `dev` ni sur `main`, ni créer une PR d'une feature vers `main`
 - Correctif urgent en production : `fix/<nom>` depuis `main`, PR vers `main`, puis fusionner `main` dans `dev`
 - Suivi des tâches sur Notion (pas dans le repo)
