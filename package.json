@@ -2,8 +2,17 @@
     "name": "miam-tracker",
     "private": true,
     "type": "module",
-    "workspaces": ["apps/*", "packages/*"],
+    "workspaces": [
+        "apps/*",
+        "packages/*"
+    ],
     "engines": {
         "node": ">=22"
+    },
+    "scripts": {
+        "typecheck": "npm run typecheck --workspaces --if-present"
+    },
+    "devDependencies": {
+        "typescript": "~6.0"
     }
 }
