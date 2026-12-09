@@ -61,7 +61,8 @@ Quand un choix est fait, le déplacer dans « Retenu ».
 - Modules ES (`import` / `export`)
 - Types partagés entre le front et l'API dans `packages/shared` (de préférence déduits des schémas Zod avec `z.infer`)
 - Composants React fonctionnels
-- Noms de fichiers en `kebab-case`, composants en `PascalCase`
+- Noms de fichiers en `camelCase` (du nom de ce qu'ils exportent : `errorHandler.ts`), composants React en `PascalCase` (`LoginForm.tsx`)
+- Un export principal par fichier (exception : un schéma Zod et son type déduit vont ensemble)
 - Code et noms de variables en anglais, textes de l'interface en français
 - Commits au format Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`)
 - Branches : `feat/<nom>` (nouvelle fonctionnalité) ou `fix/<nom>` (correction de bug) créées **depuis `dev`**, merge dans `dev` par PR relue par l'autre développeuse (CI verte obligatoire)
