@@ -13,7 +13,17 @@ function readPort(value: string | undefined): number {
   return port;
 }
 
+function readRequired(name: string): string {
+  const value = process.env[name];
+  if (value === undefined || value === '') {
+    throw new Error(`Variable d'environnement manquante : ${name} (voir .env.example)`);
+  }
+
+  return value;
+}
+
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: readPort(process.env.API_PORT),
+  databaseUrl: readRequired('DATABASE_URL'),
 } as const;

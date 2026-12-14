@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   // Dossiers générés : jamais analysés
-  globalIgnores(['**/dist/', '**/build/', '**/coverage/']),
+  globalIgnores(['**/dist/', '**/build/', '**/coverage/', '**/generated/']),
 
   // Règles recommandées pour JavaScript, puis pour TypeScript
   js.configs.recommended,
