@@ -2,6 +2,7 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import prettier from 'eslint-config-prettier/flat';
+import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -26,8 +27,15 @@ export default defineConfig(
 
   // Code qui tourne dans Node : l'API et les fichiers de configuration à la racine
   {
-    files: ['apps/api/**/*.ts', '*.js'],
+    files: ['apps/api/**/*.ts', 'apps/web/vite.config.ts', '*.js'],
     languageOptions: { globals: globals.node },
+  },
+
+  // Code qui tourne dans le navigateur : le front React
+  {
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat.recommended],
+    languageOptions: { globals: globals.browser },
   },
 
   // Toujours en dernier : désactive les règles de mise en forme gérées par Prettier
