@@ -1,0 +1,31 @@
+import { z } from 'zod';
+import { activityLevels } from '../nutrition/activityLevels.js';
+
+const isoDate = z.iso.date({ error: 'Date invalide' });
+
+// Formulaire de profil et d'objectif
+export const profileInputSchema = z
+  .object({
+    birthDate: isoDate,
+    sex: z.enum(['female', 'male'], { error: 'Choisis une option' }),
+    heightCm: z.coerce
+      .number({ error: 'Taille invalide' })
+      .int('En centimètres, sans virgule')
+      .min(100, 'Taille invalide')
+      .max(250, 'Taille invalide'),
+    activityLevel: z.enum(activityLevels, { error: 'Choisis ton niveau d’activité' }),
+    goalType: z.enum(['lose', 'maintain', 'gain'], { error: 'Choisis un objectif' }),
+    weeklyRateKg: z.union([z.literal(0.25), z.literal(0.5)]).nullable(),
+    targetWeightKg: z.coerce
+      .number({ error: 'Poids invalide' })
+      .min(30, 'Poids invalide')
+      .max(300, 'Poids invalide')
+      .nullable(),
+    addExerciseCalories: z.boolean(),
+  })
+  .refine((profile) => profile.goalType === 'maintain' || profile.weeklyRateKg !== null, {
+    message: 'Choisis un rythme',
+    path: ['weeklyRateKg'],
+  });
+
+export type ProfileInput = z.infer<typeof profileInputSchema>;

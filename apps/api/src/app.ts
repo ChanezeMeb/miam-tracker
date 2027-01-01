@@ -6,6 +6,8 @@ import { errorHandler } from './middlewares/errorHandler.js';
 import { notFound } from './middlewares/notFound.js';
 import { healthRouter } from './routes/health.js';
 import { invitationsRouter } from './routes/invitations.js';
+import { profileRouter } from './routes/profile.js';
+import { weightsRouter } from './routes/weights.js';
 
 export function createApp(): Express {
   const app = express();
@@ -21,6 +23,8 @@ export function createApp(): Express {
   // Toutes les routes de l'API sont sous /api (le front les appelle sur le même domaine)
   app.use('/api/health', healthRouter);
   app.use('/api/invitations', invitationsRouter);
+  app.use('/api/profile', profileRouter);
+  app.use('/api/weights', weightsRouter);
 
   app.use(notFound);
   app.use(errorHandler);
