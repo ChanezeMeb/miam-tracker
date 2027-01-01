@@ -8,7 +8,7 @@ Instructions pour l'assistant IA qui travaille sur ce repo. À lire avant toute 
 Multi-utilisateurs : les deux développeuses ont un compte **admin**, leurs **proches** ont un compte **user**.
 Priorité : avancer vite avec un code simple, lisible et cohérent. Pas de sur-ingénierie.
 
-**État actuel** : fin du cadrage. Stack choisie, schéma de base de données validé (à confirmer avec Louise). Projet pas encore initialisé. <!-- Mettre à jour au fil du projet -->
+**État actuel** : phase 1 (socle technique) terminée : monorepo, TypeScript, ESLint/Prettier, Docker (PostgreSQL), API Express, Prisma, front React, Zod partagé, CI. Prochaine étape : V1 (MVP). <!-- Mettre à jour au fil du projet -->
 
 ## Stack
 
@@ -20,11 +20,15 @@ Priorité : avancer vite avec un code simple, lisible et cohérent. Pas de sur-i
 - **Front** : React + Vite
 - **API** : Node.js + Express
 - **Base de données** : PostgreSQL
-- **ORM** : Prisma (le schéma de référence sera `schema.prisma`)
+- **ORM** : Prisma 7 (schéma : `apps/api/prisma/schema.prisma`, client généré dans `apps/api/src/generated/`, jamais commité)
 - **Structure** : un seul repo (monorepo) : `apps/web`, `apps/api`, `packages/shared` (code partagé : types TypeScript et schémas de validation Zod)
 - **Données nutritionnelles** : Open Food Facts (produits) + Ciqual de l'ANSES (aliments bruts)
 - **Inscription des proches** : sur invitation d'une admin pour commencer
-- **Validation des entrées** : Zod (pressenti)
+- **Validation des entrées** : Zod (schémas dans `packages/shared`, utilisés par le front et l'API)
+- **Authentification** : Better Auth (sessions en base, cookies `httpOnly`)
+- **Style** : Tailwind CSS + shadcn/ui
+- **Tests** : Vitest (+ supertest pour l'API)
+- **CI** : GitHub Actions (`npm run check` puis `npm run build` sur chaque PR vers `dev` et `main`)
 
 ### ⚠️ Encore à décider
 
@@ -37,39 +41,73 @@ Quand un choix est fait, le déplacer dans « Retenu ».
 
 | Sujet | Options |
 |-------|---------|
-| Authentification | Better Auth / Passport.js / maison (JWT + refresh tokens, comme au stage) |
-| Style | Tailwind (+ shadcn/ui) / MUI (comme au stage) |
 | Hébergement | Front : Vercel ou Netlify ; API + BDD : Render, Railway ou autre |
 
 ## Commandes
 
-<!-- À COMPLÉTER une fois le projet initialisé -->
+Toutes les commandes se lancent **depuis la racine** du repo.
+
 ```bash
-# npm run dev
-# npm run build
-# npm run lint
-# npm run format
+npm install          # installe tout (et génère le client Prisma)
+npm run db:up        # démarre PostgreSQL + Adminer (Docker)
+npm run dev:api      # API en mode watch (http://localhost:3000)
+npm run dev:web      # front Vite (http://localhost:5173), /api/* est redirigé vers l'API
+
+npm run check        # format + lint + types + tests (comme la CI)
+npm run build        # compile shared, api et web
+npm run format       # corrige la mise en forme
+npm run lint:fix     # corrige ce qu'ESLint sait corriger
+
+npm run db:migrate   # crée et applique une migration après modification de schema.prisma
+npm run db:studio    # interface Prisma pour voir les données
+npm run db:down      # arrête Docker (les données sont gardées)
+npm run db:reset     # repart d'une base vide
 ```
 
 ## Structure du projet
 
-<!-- À COMPLÉTER une fois le monorepo initialisé (apps/web, apps/api, packages/shared) -->
+```
+apps/
+  api/                    API Express (@miam/api)
+    prisma/schema.prisma  schéma de la base
+    src/
+      app.ts              crée l'app Express (middlewares, routes)
+      server.ts           point d'entrée : vérifie la base puis écoute
+      config/env.ts       lecture et validation des variables d'environnement
+      db/prisma.ts        client Prisma unique
+      routes/             une route (Router) par ressource
+      middlewares/        notFound, errorHandler…
+  web/                    front React + Vite (@miam/web)
+    src/
+      main.tsx            point d'entrée
+      App.tsx
+      components/ui/      composants shadcn/ui (générés)
+      lib/utils.ts        fonction cn() de shadcn
+packages/
+  shared/                 code partagé (@miam/shared) : schémas Zod + types
+    src/schemas/
+```
+
+`@miam/shared` est lu directement depuis `src/` en développement, en test et pour la vérification des types (condition `@miam/source`). Il n'est compilé dans `dist/` que pour le build de production.
 
 ## Conventions de code
 
 - TypeScript strict, pas de `any` sauf justification en commentaire
 - Modules ES (`import` / `export`)
 - Types partagés entre le front et l'API dans `packages/shared` (de préférence déduits des schémas Zod avec `z.infer`)
-- Composants React fonctionnels
+- Composants React fonctionnels, en export nommé (`export function App`)
 - Noms de fichiers en `camelCase` (du nom de ce qu'ils exportent : `errorHandler.ts`), composants React en `PascalCase` (`LoginForm.tsx`)
 - Un export principal par fichier (exception : un schéma Zod et son type déduit vont ensemble)
+- Exception aux noms de fichiers : les composants générés par shadcn/ui dans `apps/web/src/components/ui/` gardent leur nom d'origine (`button.tsx`)
+- Imports : dans l'API et `packages/shared`, les imports relatifs finissent par `.js` (NodeNext) ; dans le front, pas d'extension et l'alias `@/` désigne `apps/web/src/`
 - Code et noms de variables en anglais, textes de l'interface en français
 - Commits au format Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`)
 - Branches : `feat/<nom>` (nouvelle fonctionnalité) ou `fix/<nom>` (correction de bug) créées **depuis `dev`**, merge dans `dev` par PR relue par l'autre développeuse (CI verte obligatoire)
 - `dev` = intégration / staging (branche par défaut) ; `main` = production, ne reçoit que des PR depuis `dev`. Ne jamais pousser directement sur `dev` ni sur `main`, ni créer une PR d'une feature vers `main`
 - Correctif urgent en production : `fix/<nom>` depuis `main`, PR vers `main`, puis fusionner `main` dans `dev`
 - Suivi des tâches sur Notion (pas dans le repo)
-- <!-- À COMPLÉTER : conventions propres à Express et Prisma -->
+- Express : une route par ressource dans `routes/` ; les erreurs remontent à `errorHandler` (réponses d'erreur en JSON `{ error: "..." }`)
+- Prisma : toujours importer le client depuis `src/db/prisma.ts` (jamais de `new PrismaClient()` ailleurs)
 
 ## Règles importantes
 
@@ -103,7 +141,7 @@ Le poids et l'alimentation de tierces personnes sont des données sensibles.
 - L'utilisateur peut supprimer son compte **et toutes ses données**.
 - Une page de confidentialité courte explique ce qui est collecté et pourquoi.
 - Ne collecter que le nécessaire ; ne pas ajouter de champ personnel sans le justifier.
-- Ce que les admins peuvent voir des données des autres : <!-- À COMPLÉTER : à décider, par défaut aucun accès aux pesées et repas -->
+- Ce que les admins peuvent voir des données des autres : **uniquement les informations de compte** (prénom, pseudo, email, rôle, dates). Aucun accès aux pesées, repas, mensurations ni au profil santé, et pas de connexion « en tant que » un autre user.
 - Ne jamais logger de données de santé ni de mots de passe.
 
 ## Règles métier
@@ -146,7 +184,7 @@ Validé :
 
 **Contenus partagés (aliments, recettes, exercices, séances types)**
 - Champ `status` commun pour la modération.
-- Aliments, recettes et séances types : visibles par tous dès leur création, bouton « signaler », une admin peut corriger ou masquer.
+- Aliments, recettes et séances types : visibles par tous dès leur création, bouton « signaler » (V2), une admin peut corriger ou masquer.
 - Exercices : visibles d'abord par leur seul auteur, partagés à tous après validation par une admin (risque de blessure).
 - À la suppression d'un compte, ses contenus partagés sont conservés et anonymisés (auteur mis à `null`) ; le préciser dans la page de confidentialité.
 
