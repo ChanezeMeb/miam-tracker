@@ -1,12 +1,11 @@
 import { z } from 'zod';
 import { activityLevels } from '../nutrition/activityLevels.js';
-
-const isoDate = z.iso.date({ error: 'Date invalide' });
+import { birthDateSchema } from './birthDate.js';
 
 // Formulaire de profil et d'objectif
 export const profileInputSchema = z
   .object({
-    birthDate: isoDate,
+    birthDate: birthDateSchema,
     sex: z.enum(['female', 'male'], { error: 'Choisis une option' }),
     heightCm: z.coerce
       .number({ error: 'Taille invalide' })

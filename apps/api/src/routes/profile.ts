@@ -34,16 +34,19 @@ profileRouter.put('/', validateBody(profileInputSchema), async (req, res) => {
   const userId = req.user!.id;
   const input = req.body as ProfileInput;
 
-  const latest = await prisma.weightEntry.findFirst({
-    where: { userId },
-    orderBy: { date: 'desc' },
-  });
+  const [current, latest] = await Promise.all([
+    prisma.userProfile.findUnique({ where: { userId } }),
+    prisma.weightEntry.findFirst({ where: { userId }, orderBy: { date: 'desc' } }),
+  ]);
   if (!latest) {
     res.status(409).json({ error: 'Ajoute d’abord une pesée pour calculer tes besoins' });
     return;
   }
 
-  const targetWeightError = checkTargetWeight(input, latest.weightKg);
+  // Objectif inchangé : il peut être déjà atteint, on laisse modifier le reste du profil
+  const sameGoal =
+    current?.goalType === input.goalType && current.targetWeightKg === input.targetWeightKg;
+  const targetWeightError = checkTargetWeight(input, latest.weightKg, sameGoal);
   if (targetWeightError) {
     res.status(400).json({
       error: 'Données invalides',
@@ -78,19 +81,24 @@ profileRouter.put('/', validateBody(profileInputSchema), async (req, res) => {
   });
 });
 
-// Le poids cible doit aller dans le sens de l'objectif, et jamais sous un IMC de 18,5
-function checkTargetWeight(input: ProfileInput, currentKg: number): string | null {
+// Le poids cible doit aller dans le sens de l'objectif (sauf s'il est déjà enregistré), et jamais sous un IMC de 18,5
+function checkTargetWeight(
+  input: ProfileInput,
+  currentKg: number,
+  sameGoal: boolean,
+): string | null {
   const target = input.targetWeightKg;
   if (target === null || input.goalType === 'maintain') {
     return null;
   }
   if (input.goalType === 'lose') {
-    if (target >= currentKg) return 'Le poids cible doit être inférieur à ton poids actuel';
+    if (!sameGoal && target >= currentKg)
+      return 'Le poids cible doit être inférieur à ton poids actuel';
     if (computeBmi(target, input.heightCm) < UNDERWEIGHT_BMI) {
       return 'Ce poids serait sous la zone de santé : choisis un objectif un peu plus haut';
     }
   }
-  if (input.goalType === 'gain' && target <= currentKg) {
+  if (!sameGoal && input.goalType === 'gain' && target <= currentKg) {
     return 'Le poids cible doit être supérieur à ton poids actuel';
   }
   return null;

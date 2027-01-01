@@ -14,6 +14,7 @@ export {
 } from './nutrition/computeTargets.js';
 export { acceptInvitationSchema, type AcceptInvitationInput } from './schemas/acceptInvitation.js';
 export { healthResponseSchema, type HealthResponse } from './schemas/healthResponse.js';
+export { birthDateSchema } from './schemas/birthDate.js';
 export { profileInputSchema, type ProfileInput } from './schemas/profileInput.js';
 export {
   weightDateSchema,

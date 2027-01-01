@@ -131,6 +131,39 @@ describe('Profil et objectif', () => {
     expect(response.body.fields.targetWeightKg).toContain('zone de santé');
   });
 
+  it('refuse une personne mineure ou une date de naissance impossible', async () => {
+    const save = (birthDate: string) =>
+      request(app)
+        .put('/api/profile')
+        .set('Cookie', alice)
+        .send({ ...profile, birthDate });
+
+    const minor = await save(`${new Date().getFullYear() - 12}-06-15`);
+    expect(minor.status).toBe(400);
+    expect(minor.body.fields.birthDate).toContain('18 ans');
+    expect((await save('2090-01-01')).body.fields.birthDate).toBe('Date invalide');
+    expect((await save('1800-01-01')).body.fields.birthDate).toBe('Date invalide');
+  });
+
+  it('passe en maintien quand le poids visé est atteint, et le profil reste modifiable', async () => {
+    await request(app)
+      .put('/api/weights/2026-12-28')
+      .set('Cookie', alice)
+      .send({ weightKg: 63.5, bodyFatPct: null, note: null });
+    const reached = await request(app).get('/api/profile').set('Cookie', alice);
+    expect(reached.body.targets.weeklyRateKg).toBe(0);
+    expect(reached.body.profile.targetCalories).toBe(reached.body.targets.targetCalories);
+
+    const save = (targetWeightKg: number) =>
+      request(app)
+        .put('/api/profile')
+        .set('Cookie', alice)
+        .send({ ...profile, targetWeightKg, addExerciseCalories: true });
+    expect((await save(profile.targetWeightKg)).status).toBe(200);
+    // Un nouvel objectif dans le mauvais sens reste refusé
+    expect((await save(70)).status).toBe(400);
+  });
+
   it("n'accepte pas de rôle ni de champ inconnu pour modifier un autre compte", async () => {
     const response = await request(app)
       .put('/api/profile')

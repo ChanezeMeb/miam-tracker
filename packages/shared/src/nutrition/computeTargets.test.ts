@@ -11,6 +11,7 @@ const base: TargetsInput = {
   activityLevel: 'moderate',
   goalType: 'maintain',
   weeklyRateKg: null,
+  targetWeightKg: null,
   weightKg: 70,
   today,
 };
@@ -88,6 +89,33 @@ describe('computeTargets', () => {
       weeklyRateKg: 0.5,
     });
     expect(targets.targetCalories).toBeGreaterThanOrEqual(1500);
+  });
+
+  it('poids visé atteint ou dépassé : on passe en maintien', () => {
+    const lose = { ...base, goalType: 'lose', weeklyRateKg: 0.25, targetWeightKg: 64 } as const;
+    for (const weightKg of [64, 63.5]) {
+      const targets = computeTargets({ ...lose, weightKg });
+      expect(targets.targetCalories).toBe(Math.round(targets.tdee / 10) * 10);
+      expect(targets.weeklyRateKg).toBe(0);
+      expect(targets.notes[0]).toContain('atteint');
+    }
+    expect(computeTargets({ ...lose, weightKg: 64.1 }).weeklyRateKg).toBe(0.25);
+
+    const gain = { ...base, goalType: 'gain', weeklyRateKg: 0.25, targetWeightKg: 60 } as const;
+    expect(computeTargets({ ...gain, weightKg: 60 }).weeklyRateKg).toBe(0);
+    expect(computeTargets({ ...gain, weightKg: 59 }).weeklyRateKg).toBe(0.25);
+  });
+
+  it('poids sous la zone de santé : ce message passe avant celui du poids visé', () => {
+    const targets = computeTargets({
+      ...base,
+      goalType: 'lose',
+      weightKg: 48,
+      targetWeightKg: 52,
+    });
+    expect(targets.weeklyRateKg).toBe(0);
+    expect(targets.notes).toHaveLength(1);
+    expect(targets.notes[0]).toContain('sous la zone de santé');
   });
 
   it('prise de poids : surplus plafonné à 15 % de la dépense', () => {

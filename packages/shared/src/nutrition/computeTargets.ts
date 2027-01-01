@@ -12,6 +12,7 @@ export type TargetsInput = {
   activityLevel: ActivityLevel;
   goalType: GoalType;
   weeklyRateKg: number | null;
+  targetWeightKg: number | null;
   weightKg: number;
   today: string;
 };
@@ -37,6 +38,8 @@ const MAX_DEFICIT_RATIO = 0.2;
 const MAX_SURPLUS_RATIO = 0.15;
 const PROTEIN_G_PER_KG = 1.6;
 const FAT_RATIO = 0.3;
+const GOAL_REACHED_NOTE =
+  'Tu as atteint ton poids visé, bravo ! Ton budget passe en maintien pour le garder.';
 
 export const UNDERWEIGHT_BMI = 18.5;
 export const HEALTHY_MAX_BMI = 25;
@@ -48,12 +51,21 @@ export function maxLossRate(bmi: number): number | null {
   return 0.5;
 }
 
+// Le poids visé est-il atteint (ou dépassé) ?
+function isGoalReached({ goalType, targetWeightKg, weightKg }: TargetsInput): boolean {
+  if (targetWeightKg === null) return false;
+  if (goalType === 'lose') return weightKg <= targetWeightKg;
+  if (goalType === 'gain') return weightKg >= targetWeightKg;
+  return false;
+}
+
 function roundTo(value: number, step: number): number {
   return Math.round(value / step) * step;
 }
 
 // Calcule les besoins et l'objectif calorique. Si la perte est impossible
-// (IMC < 18,5), l'objectif retombe sur le maintien, avec un message bienveillant.
+// (IMC < 18,5) ou si le poids visé est atteint, l'objectif retombe sur le maintien,
+// avec un message bienveillant.
 export function computeTargets(input: TargetsInput): Targets {
   const age = computeAge(input.birthDate, input.today);
   const bmi = computeBmi(input.weightKg, input.heightCm);
@@ -67,6 +79,7 @@ export function computeTargets(input: TargetsInput): Targets {
   const notes: string[] = [];
 
   let targetCalories = tdee;
+  const goalReached = isGoalReached(input);
 
   if (input.goalType === 'lose') {
     const maxRate = maxLossRate(bmi);
@@ -74,6 +87,8 @@ export function computeTargets(input: TargetsInput): Targets {
       notes.push(
         "Ton poids est sous la zone de santé : on vise plutôt à le maintenir. N'hésite pas à en parler à un·e professionnel·le de santé.",
       );
+    } else if (goalReached) {
+      notes.push(GOAL_REACHED_NOTE);
     } else {
       const requestedRate = input.weeklyRateKg ?? maxRate;
       const rate = Math.min(requestedRate, maxRate);
@@ -99,6 +114,8 @@ export function computeTargets(input: TargetsInput): Targets {
         notes.push("Le rythme a été adouci pour que l'objectif reste confortable et sans risque.");
       }
     }
+  } else if (input.goalType === 'gain' && goalReached) {
+    notes.push(GOAL_REACHED_NOTE);
   } else if (input.goalType === 'gain') {
     const rate = input.weeklyRateKg ?? 0.25;
     const wantedSurplus = (rate * KCAL_PER_KG) / 7;

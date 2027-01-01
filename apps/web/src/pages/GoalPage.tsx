@@ -1,6 +1,7 @@
 import {
   activityFactors,
   activityLevels,
+  birthDateSchema,
   computeBmi,
   computeTargets,
   maxLossRate,
@@ -139,9 +140,21 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
         ? Math.min(requestedRate, lossMax)
         : requestedRate;
 
+  // Poids visé pris en compte seulement s'il est déjà enregistré : il peut alors être atteint.
+  // Un nouveau poids visé dans le mauvais sens est refusé à l'enregistrement.
+  const savedTargetKg =
+    profile?.goalType === form.goalType &&
+    profile.targetWeightKg === parseNumber(form.targetWeightKg)
+      ? profile.targetWeightKg
+      : null;
+
   // Aperçu du calcul en direct (l'API refait le même calcul à l'enregistrement)
   const preview =
-    weightKg && form.sex && heightCm && heightCm >= 100 && form.birthDate
+    weightKg &&
+    form.sex &&
+    heightCm &&
+    heightCm >= 100 &&
+    birthDateSchema.safeParse(form.birthDate).success
       ? computeTargets({
           sex: form.sex,
           birthDate: form.birthDate,
@@ -149,6 +162,7 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
           activityLevel: form.activityLevel,
           goalType: form.goalType,
           weeklyRateKg,
+          targetWeightKg: savedTargetKg,
           weightKg,
           today: todayIsoDate(),
         })
@@ -306,9 +320,9 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
           />
           <Row
             label={
-              form.goalType === 'lose'
+              form.goalType === 'lose' && preview.weeklyRateKg > 0
                 ? `Déficit pour ${formatNumber(preview.weeklyRateKg, 2)} kg / semaine`
-                : form.goalType === 'gain'
+                : form.goalType === 'gain' && preview.weeklyRateKg > 0
                   ? `Surplus pour ${formatNumber(preview.weeklyRateKg, 2)} kg / semaine`
                   : 'Ajustement'
             }
