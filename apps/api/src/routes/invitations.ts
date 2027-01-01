@@ -67,6 +67,12 @@ invitationsRouter.post('/accept', validateBody(acceptInvitationSchema), async (r
       res.status(409).json({ error: 'Un compte existe déjà avec cette adresse email' });
       return;
     }
+    if (error instanceof APIError && error.body?.code === 'PSEUDO_TAKEN') {
+      res
+        .status(409)
+        .json({ error: 'Données invalides', fields: { pseudo: 'Ce pseudo est déjà pris' } });
+      return;
+    }
     throw error;
   }
 });

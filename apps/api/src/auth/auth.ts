@@ -1,8 +1,9 @@
 import { APIError, betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { createAuthMiddleware } from 'better-auth/api';
+import { createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { env } from '../config/env.js';
 import { prisma } from '../db/prisma.js';
+import { checkPseudo } from './checkPseudo.js';
 
 export const auth = betterAuth({
   secret: env.betterAuthSecret,
@@ -46,11 +47,29 @@ export const auth = betterAuth({
   },
 
   hooks: {
-    // L'inscription publique est fermée : les comptes se créent uniquement
-    // par POST /api/invitations/accept, qui appelle Better Auth côté serveur.
     before: createAuthMiddleware(async (ctx) => {
-      if (ctx.path === '/sign-up/email' && ctx.request !== undefined) {
+      // Appel interne de notre API (requireAuth, route d'invitation) : rien à bloquer ici
+      if (ctx.request === undefined) {
+        return;
+      }
+
+      // L'inscription publique est fermée : les comptes se créent uniquement
+      // par POST /api/invitations/accept, qui appelle Better Auth côté serveur.
+      if (ctx.path === '/sign-up/email') {
         throw new APIError('FORBIDDEN', { message: 'Inscription sur invitation uniquement' });
+      }
+
+      // Compte désactivé alors qu'il était connecté : on ferme toutes ses sessions.
+      // La connexion, elle, est vérifiée à la création de la session (plus bas).
+      if (ctx.path !== '/sign-in/email') {
+        const session = await getSessionFromCtx(ctx, { disableRefresh: true });
+        if (session?.user.disabledAt) {
+          await prisma.session.deleteMany({ where: { userId: session.user.id } });
+          throw new APIError('FORBIDDEN', {
+            message: 'Compte désactivé',
+            code: 'ACCOUNT_DISABLED',
+          });
+        }
       }
     }),
   },
@@ -59,7 +78,18 @@ export const auth = betterAuth({
     user: {
       create: {
         // Le consentement est vérifié par la route d'invitation avant la création
-        before: async (user) => ({ data: { ...user, consentAt: new Date() } }),
+        before: async (user) => ({
+          data: { ...user, pseudo: await checkPseudo(user.pseudo), consentAt: new Date() },
+        }),
+      },
+      update: {
+        before: async (user, ctx) => {
+          if (!('pseudo' in user)) {
+            return;
+          }
+          const pseudo = await checkPseudo(user.pseudo, ctx?.context.session?.user.id);
+          return { data: { ...user, pseudo } };
+        },
       },
     },
     session: {

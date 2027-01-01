@@ -42,12 +42,18 @@ export function AcceptInvitationPage() {
 
     setFieldErrors({});
     setSubmitting(true);
+    // Coupure réseau : fetch échoue sans réponse (null)
     const response = await fetch('/api/invitations/accept', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(result.data),
-    });
+    }).catch(() => null);
     setSubmitting(false);
+
+    if (!response) {
+      setError('Connexion impossible. Vérifie ton réseau et réessaie.');
+      return;
+    }
 
     if (!response.ok) {
       const body = (await response.json().catch(() => ({}))) as {
