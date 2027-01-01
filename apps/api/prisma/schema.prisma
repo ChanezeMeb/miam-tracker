@@ -37,8 +37,10 @@ model User {
 
   sessions           Session[]
   accounts           Account[]
-  createdInvitations Invitation[] @relation("InvitationCreatedBy")
-  usedInvitations    Invitation[] @relation("InvitationUsedBy")
+  profile            UserProfile?
+  weightEntries      WeightEntry[]
+  createdInvitations Invitation[]  @relation("InvitationCreatedBy")
+  usedInvitations    Invitation[]  @relation("InvitationUsedBy")
 
   @@map("users")
 }
@@ -106,4 +108,68 @@ model Invitation {
   usedBy    User? @relation("InvitationUsedBy", fields: [usedById], references: [id], onDelete: SetNull)
 
   @@map("invitations")
+}
+
+// ---------------------------------------------------------------------------
+// Profil et objectif : données de santé, séparées de users pour ne jamais
+// apparaître dans les listes admin. Une ligne par user.
+// ---------------------------------------------------------------------------
+
+enum Sex {
+  female
+  male
+}
+
+enum ActivityLevel {
+  sedentary
+  light
+  moderate
+  active
+  very_active
+}
+
+enum GoalType {
+  lose
+  maintain
+  gain
+}
+
+model UserProfile {
+  userId              String        @id @map("user_id")
+  birthDate           DateTime      @map("birth_date") @db.Date
+  sex                 Sex
+  heightCm            Int           @map("height_cm")
+  activityLevel       ActivityLevel @map("activity_level")
+  addExerciseCalories Boolean       @default(false) @map("add_exercise_calories")
+  goalType            GoalType      @map("goal_type")
+  targetWeightKg      Float?        @map("target_weight_kg")
+  weeklyRateKg        Float?        @map("weekly_rate_kg")
+  // Objectifs calculés (recalculés à chaque modification du profil ou du poids)
+  targetCalories      Int           @map("target_calories")
+  targetProteinG      Int           @map("target_protein_g")
+  targetCarbsG        Int           @map("target_carbs_g")
+  targetFatG          Int           @map("target_fat_g")
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+// Une pesée par jour et par user : une nouvelle saisie remplace l'ancienne
+model WeightEntry {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  date       DateTime @db.Date
+  weightKg   Float    @map("weight_kg")
+  bodyFatPct Float?   @map("body_fat_pct")
+  note       String?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@map("weight_entries")
 }
