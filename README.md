@@ -2,7 +2,7 @@
 
 Application de suivi alimentaire et de poids, pensée pour nous deux et pour nos proches.
 
-> 🚧 Fin du cadrage : la stack et le schéma de base de données sont choisis, le projet n'est pas encore initialisé.
+> 🚧 Socle technique en place (phase 1). Prochaine étape : le MVP.
 
 ## Objectif
 
@@ -13,7 +13,7 @@ Inspiration : ce qu'on aime dans MyFitnessPal, Yazio, Foodvisor, Lifesum, Lose I
 ## Utilisateurs et rôles
 
 - **admin** : nous deux. Gestion des comptes (ou des invitations) et des fonctions d'administration.
-- **user** : nos proches. Chacun crée son compte et ne voit que ses propres données.
+- **user** : nos proches. Chacun s'inscrit sur invitation d'une admin et ne voit que ses propres données.
 
 ## Fonctionnalités
 
@@ -56,14 +56,15 @@ Inspiration : ce qu'on aime dans MyFitnessPal, Yazio, Foodvisor, Lifesum, Lose I
 | Structure du repo | Monorepo : `apps/web` + `apps/api` + `packages/shared` ✅ |
 | Données nutritionnelles | [Open Food Facts](https://world.openfoodfacts.org/data) (produits) + [Ciqual](https://ciqual.anses.fr) (aliments bruts) ✅ |
 | Inscription des proches | Sur invitation d'une admin (pourra devenir libre plus tard) ✅ |
-| Validation des entrées | Zod (pressenti) |
+| Validation des entrées | Zod, schémas partagés front / API ✅ |
+| Authentification | Better Auth (sessions, cookies `httpOnly`) ✅ |
+| Style | Tailwind CSS + shadcn/ui ✅ |
+| Tests | Vitest + supertest ✅ |
 
 ### Encore à décider
 
 | Sujet | Options |
 |-------|---------|
-| Authentification | Better Auth / Passport.js / maison (JWT + refresh tokens, comme au stage) |
-| Style | Tailwind (+ shadcn/ui) / MUI (comme au stage) |
 | Hébergement | Front : Vercel ou Netlify ; API + BDD : Render, Railway ou autre |
 
 ## Sécurité et données personnelles
@@ -71,21 +72,41 @@ Inspiration : ce qu'on aime dans MyFitnessPal, Yazio, Foodvisor, Lifesum, Lose I
 - Contrôle d'accès **côté API**, sur chaque route : vérification du rôle et de l'appartenance des données.
 - Mots de passe hachés (argon2 ou bcrypt), sessions ou tokens sécurisés, rate limiting sur la connexion, validation de toutes les entrées.
 - Le poids et l'alimentation sont des données sensibles (RGPD) : consentement explicite, suppression du compte et des données à la demande, page de confidentialité, collecte limitée au nécessaire.
-- Ce que les admins peuvent voir des données des autres utilisateurs : <!-- À COMPLÉTER -->
+- Les admins ne voient que les informations de compte des autres utilisateurs : aucun accès aux pesées, repas ni profil santé.
 
 ## Installation
 
-<!-- À COMPLÉTER une fois les choix restants faits -->
+Prérequis : **Node.js 22** (voir `.nvmrc`), **npm** et **Docker**.
 
 ```bash
-git clone <!-- URL du repo -->
+git clone https://github.com/ChanezeMeb/miam-tracker.git
 cd miam-tracker
-# commandes d'installation et de lancement
+cp .env.example .env   # valeurs de développement, à adapter si besoin
+npm install            # installe tout et génère le client Prisma
+npm run db:up          # démarre PostgreSQL et Adminer
+npm run db:migrate     # crée les tables
 ```
+
+Puis, dans deux terminaux :
+
+```bash
+npm run dev:api        # API : http://localhost:3000/health
+npm run dev:web        # front : http://localhost:5173
+```
+
+Avant de pousser : `npm run check` (mise en forme, lint, types, tests), comme la CI.
 
 ### Variables d'environnement
 
-<!-- À COMPLÉTER : lister les variables de .env.example -->
+Toutes sont décrites dans `.env.example` :
+
+| Variable | Rôle |
+|----------|------|
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | compte et base créés par Docker |
+| `POSTGRES_PORT` | port de PostgreSQL sur ta machine (5432) |
+| `DATABASE_URL` | URL de connexion utilisée par l'API et Prisma |
+| `ADMINER_PORT` | port d'Adminer, l'interface web de la base (http://localhost:8081) |
+| `API_PORT` | port de l'API (3000) ; le front le lit aussi pour rediriger `/api` |
 
 ⚠️ Ne jamais commiter les fichiers `.env` contenant des secrets.
 
