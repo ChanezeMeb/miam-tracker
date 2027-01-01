@@ -109,6 +109,15 @@ packages/
 - Express : une route par ressource dans `routes/` ; les erreurs remontent à `errorHandler` (réponses d'erreur en JSON `{ error: "..." }`)
 - Prisma : toujours importer le client depuis `src/db/prisma.ts` (jamais de `new PrismaClient()` ailleurs)
 
+## Choix à ne pas « simplifier »
+
+Le détail est en commentaire dans le code.
+
+- Open Food Facts : recherche par bouton et `createRateLimit`, car ils bloquent au-delà de 10 recherches/min
+- Produit de marque : le front envoie seulement le code-barres, l'API relit la fiche (sinon, fausses calories possibles)
+- Valeur nutritionnelle manquante = `null`, jamais 0 (donc pas de `z.coerce.number()`, qui change un champ vide en 0)
+- Licences obligatoires : lien Open Food Facts sur les fiches, `build.license` et `geist-license.txt`
+
 ## Règles importantes
 
 1. **Petits changements** : une tâche = un périmètre limité. Ne pas refactorer du code hors du sujet demandé.
