@@ -11,6 +11,9 @@ dist/
 build/
 coverage/
 
+# Client Prisma (régénéré par npm install)
+generated/
+
 # Logs et fichiers systeme
 *.log
 .DS_Store
