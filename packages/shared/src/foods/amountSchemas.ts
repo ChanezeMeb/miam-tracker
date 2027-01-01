@@ -8,8 +8,14 @@ function toNumber(value: unknown): unknown {
   return text === '' ? null : Number(text);
 }
 
-export function requiredAmount(min: number, max: number, message: string) {
-  return z.preprocess(toNumber, z.number({ error: message }).min(min, message).max(max, message));
+export function requiredAmount(min: number, max: number, message: string, emptyMessage: string) {
+  return z.preprocess(
+    toNumber,
+    z
+      .number({ error: (issue) => (issue.input === null ? emptyMessage : message) })
+      .min(min, message)
+      .max(max, message),
+  );
 }
 
 export function optionalAmount(min: number, max: number, message: string) {

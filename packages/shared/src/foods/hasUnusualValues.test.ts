@@ -33,6 +33,11 @@ describe('foodInputSchema', () => {
     expect(errorFields({ ...apple, kcal: null })).toEqual(['kcal']);
     expect(errorFields({ ...apple, kcal: 'abc' })).toEqual(['kcal']);
     expect(errorFields({ ...apple, kcal: '0' })).toEqual([]);
+
+    const message = (kcal: string) =>
+      foodInputSchema.safeParse({ ...apple, kcal }).error?.issues[0]?.message;
+    expect(message('')).toBe('Indique les calories');
+    expect(message('abc')).toBe('Entre 0 et 910 kcal');
   });
 
   it('refuse les valeurs impossibles', () => {

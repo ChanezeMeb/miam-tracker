@@ -165,7 +165,7 @@ function Results({ query }: { query: string }) {
       ) : (
         products === null && (
           <Button className="h-11 rounded-full" disabled={busy} onClick={findProducts}>
-            {busy ? 'Recherche...' : 'Chercher dans les produits de marque'}
+            {busy ? 'Recherche...' : 'Chercher un produit de marque'}
           </Button>
         )
       )}
