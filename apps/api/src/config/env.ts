@@ -30,4 +30,6 @@ export const env = {
   betterAuthSecret: readRequired('BETTER_AUTH_SECRET'),
   // Adresse publique de l'appli, vue par le navigateur (en local : le front Vite)
   betterAuthUrl: readRequired('BETTER_AUTH_URL'),
+  // Nom envoyé à Open Food Facts, qui demande à chaque appli de s'identifier
+  foodApiUserAgent: process.env.FOOD_API_USER_AGENT || 'FoodTracker/1.0',
 } as const;
