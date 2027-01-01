@@ -26,4 +26,8 @@ export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: readPort(process.env.API_PORT),
   databaseUrl: readRequired('DATABASE_URL'),
+  // Clé secrète qui signe les cookies de session (32 caractères minimum)
+  betterAuthSecret: readRequired('BETTER_AUTH_SECRET'),
+  // Adresse publique de l'appli, vue par le navigateur (en local : le front Vite)
+  betterAuthUrl: readRequired('BETTER_AUTH_URL'),
 } as const;

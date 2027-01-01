@@ -9,3 +9,101 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ---------------------------------------------------------------------------
+// Comptes et connexion
+// Les modèles User, Session, Account et Verification suivent le format attendu
+// par Better Auth (voir src/auth/auth.ts). Colonnes en snake_case en base.
+// ---------------------------------------------------------------------------
+
+enum Role {
+  admin
+  user
+}
+
+model User {
+  id            String    @id
+  email         String    @unique
+  emailVerified Boolean   @default(false) @map("email_verified")
+  firstName     String    @map("first_name")
+  lastName      String?   @map("last_name")
+  pseudo        String
+  image         String? // imposé par Better Auth, inutilisé
+  role          Role      @default(user)
+  consentAt     DateTime  @map("consent_at")
+  disabledAt    DateTime? @map("disabled_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  sessions           Session[]
+  accounts           Account[]
+  createdInvitations Invitation[] @relation("InvitationCreatedBy")
+  usedInvitations    Invitation[] @relation("InvitationUsedBy")
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id
+  userId                String    @map("user_id")
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  password              String? // mot de passe haché (scrypt)
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+// Inscription sur invitation : le code n'est jamais stocké en clair
+model Invitation {
+  id          String    @id @default(uuid())
+  codeHash    String    @unique @map("code_hash")
+  expiresAt   DateTime  @map("expires_at")
+  usedAt      DateTime? @map("used_at")
+  createdById String?   @map("created_by_id")
+  usedById    String?   @map("used_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  createdBy User? @relation("InvitationCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  usedBy    User? @relation("InvitationUsedBy", fields: [usedById], references: [id], onDelete: SetNull)
+
+  @@map("invitations")
+}

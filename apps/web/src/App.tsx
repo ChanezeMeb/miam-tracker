@@ -1,47 +1,36 @@
-import { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { createBrowserRouter, RouterProvider } from 'react-router';
+import { AppLayout } from '@/components/AppLayout';
+import { RequireAuth } from '@/components/RequireAuth';
+import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage';
+import { AccountPage } from '@/pages/AccountPage';
+import { HomePage } from '@/pages/HomePage';
+import { LoginPage } from '@/pages/LoginPage';
+import { NotFoundPage } from '@/pages/NotFoundPage';
+import { PrivacyPage } from '@/pages/PrivacyPage';
 
-type ApiStatus = 'loading' | 'ok' | 'error';
+const router = createBrowserRouter([
+  // Pages accessibles sans connexion
+  { path: '/connexion', element: <LoginPage /> },
+  { path: '/invitation', element: <AcceptInvitationPage /> },
+  { path: '/confidentialite', element: <PrivacyPage /> },
 
-const statusLabels: Record<ApiStatus, string> = {
-  loading: "Connexion à l'API...",
-  ok: 'API en ligne',
-  error: 'API injoignable (est-elle démarrée ? npm run dev:api)',
-};
+  // Pages réservées aux personnes connectées
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          { path: '/', element: <HomePage /> },
+          { path: '/compte', element: <AccountPage /> },
+        ],
+      },
+    ],
+  },
+
+  { path: '*', element: <NotFoundPage /> },
+]);
 
 export function App() {
-  const [apiStatus, setApiStatus] = useState<ApiStatus>('loading');
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetch('/api/health', { signal: controller.signal })
-      .then((response) => setApiStatus(response.ok ? 'ok' : 'error'))
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setApiStatus('error');
-        }
-      });
-
-    // Si le composant disparaît avant la réponse, on annule la requête
-    return () => controller.abort();
-  }, [attempt]);
-
-  function retry() {
-    setApiStatus('loading');
-    setAttempt((count) => count + 1);
-  }
-
-  return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6">
-      <h1 className="text-3xl font-semibold">miam-tracker</h1>
-      <p className="text-muted-foreground">{statusLabels[apiStatus]}</p>
-      {apiStatus === 'error' && (
-        <Button variant="outline" onClick={retry}>
-          Réessayer
-        </Button>
-      )}
-    </main>
-  );
+  return <RouterProvider router={router} />;
 }

@@ -1,16 +1,26 @@
+import { toNodeHandler } from 'better-auth/node';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
+import { auth } from './auth/auth.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { notFound } from './middlewares/notFound.js';
 import { healthRouter } from './routes/health.js';
+import { invitationsRouter } from './routes/invitations.js';
 
 export function createApp(): Express {
   const app = express();
 
   app.use(helmet());
+
+  // Better Auth lit lui-même le corps des requêtes : à brancher AVANT express.json()
+  // Connexion, déconnexion, session, suppression du compte… : /api/auth/*
+  app.all('/api/auth/{*path}', toNodeHandler(auth));
+
   app.use(express.json());
 
-  app.use('/health', healthRouter);
+  // Toutes les routes de l'API sont sous /api (le front les appelle sur le même domaine)
+  app.use('/api/health', healthRouter);
+  app.use('/api/invitations', invitationsRouter);
 
   app.use(notFound);
   app.use(errorHandler);
