@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "engines": {
     "node": ">=22"
@@ -22,12 +22,18 @@
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait",
     "db:logs": "docker compose logs -f db",
-    "dev:api": "npm run dev -w @miam/api"
+    "db:generate": "npm run db:generate -w @miam/api",
+    "db:migrate": "npm run db:migrate -w @miam/api",
+    "db:studio": "npm run db:studio -w @miam/api",
+    "dev:api": "npm run dev -w @miam/api",
+    "dev:web": "npm run dev -w @miam/web",
+    "postinstall": "npm run db:generate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
     "typescript": "~6.0",

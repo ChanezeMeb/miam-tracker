@@ -1,0 +1,11 @@
+// Schéma de la base de données : source de vérité des tables.
+// Toute modification passe par une migration : npm run db:migrate
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
