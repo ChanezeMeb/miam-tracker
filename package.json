@@ -22,7 +22,11 @@
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait",
     "db:logs": "docker compose logs -f db",
-    "dev:api": "npm run dev -w @miam/api"
+    "db:generate": "npm run db:generate -w @miam/api",
+    "db:migrate": "npm run db:migrate -w @miam/api",
+    "db:studio": "npm run db:studio -w @miam/api",
+    "dev:api": "npm run dev -w @miam/api",
+    "postinstall": "npm run db:generate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
