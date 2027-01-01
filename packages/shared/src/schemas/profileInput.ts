@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { activityLevels } from '../nutrition/activityLevels.js';
+import { isMinor } from '../nutrition/isMinor.js';
 import { birthDateSchema } from './birthDate.js';
 
 // Formulaire de profil et d'objectif
@@ -25,6 +26,12 @@ export const profileInputSchema = z
   .refine((profile) => profile.goalType === 'maintain' || profile.weeklyRateKg !== null, {
     message: 'Choisis un rythme',
     path: ['weeklyRateKg'],
-  });
+  })
+  .refine(
+    (profile) =>
+      profile.goalType === 'maintain' ||
+      !isMinor(profile.birthDate, new Date().toISOString().slice(0, 10)),
+    { message: 'Avant 18 ans, seul le maintien est proposé', path: ['goalType'] },
+  );
 
 export type ProfileInput = z.infer<typeof profileInputSchema>;

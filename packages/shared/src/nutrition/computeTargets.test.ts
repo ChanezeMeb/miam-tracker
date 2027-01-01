@@ -118,6 +118,57 @@ describe('computeTargets', () => {
     expect(targets.notes[0]).toContain('sous la zone de santé');
   });
 
+  it('16-17 ans : maintien seulement, avec la formule de Henry', () => {
+    const girl = computeTargets({
+      ...base,
+      birthDate: '2010-06-15',
+      weightKg: 55,
+      activityLevel: 'sedentary',
+      goalType: 'lose',
+      weeklyRateKg: 0.5,
+      targetWeightKg: 50,
+    });
+    // 9,4 × 55 + 249 × 1,65 + 462 = 1390 ; × 1,4 × 1,01 = 1965
+    expect(girl.bmr).toBe(1390);
+    expect(girl.tdee).toBe(1965);
+    expect(girl.targetCalories).toBe(1970);
+    expect(girl.proteinG).toBe(74);
+    expect(girl.weeklyRateKg).toBe(0);
+    expect(girl.notes).toHaveLength(1);
+    expect(girl.notes[0]).toContain('Avant 18 ans');
+
+    const boy = computeTargets({
+      ...base,
+      sex: 'male',
+      birthDate: '2009-06-15',
+      heightCm: 175,
+      weightKg: 65,
+      goalType: 'gain',
+      weeklyRateKg: 0.5,
+    });
+    // 15,6 × 65 + 266 × 1,75 + 299 = 1778,5 ; × 1,55 × 1,01 = 2784
+    expect(boy.tdee).toBe(2784);
+    expect(boy.targetCalories).toBe(2780);
+  });
+
+  it('16-17 ans en surpoids : toujours pas de déficit', () => {
+    const targets = computeTargets({
+      ...base,
+      birthDate: '2010-06-15',
+      weightKg: 95,
+      goalType: 'lose',
+      weeklyRateKg: 0.5,
+    });
+    expect(targets.weeklyRateKg).toBe(0);
+    expect(targets.proteinG).toBeGreaterThanOrEqual(Math.round(95 * 0.87));
+  });
+
+  it('les objectifs adultes commencent le jour des 18 ans', () => {
+    const lose = { ...base, goalType: 'lose', weeklyRateKg: 0.25 } as const;
+    expect(computeTargets({ ...lose, birthDate: '2009-01-02' }).weeklyRateKg).toBe(0);
+    expect(computeTargets({ ...lose, birthDate: '2009-01-01' }).weeklyRateKg).toBe(0.25);
+  });
+
   it('prise de poids : surplus plafonné à 15 % de la dépense', () => {
     const targets = computeTargets({
       ...base,

@@ -1,6 +1,7 @@
 // Point d'entrée du paquet partagé : tout ce que le front et l'API peuvent importer
 export { activityFactors, activityLevels, type ActivityLevel } from './nutrition/activityLevels.js';
 export { computeAge } from './nutrition/computeAge.js';
+export { isMinor } from './nutrition/isMinor.js';
 export { computeBmi } from './nutrition/computeBmi.js';
 export { computeBmr, type Sex } from './nutrition/computeBmr.js';
 export {

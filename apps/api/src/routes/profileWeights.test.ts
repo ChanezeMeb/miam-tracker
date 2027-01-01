@@ -131,18 +131,37 @@ describe('Profil et objectif', () => {
     expect(response.body.fields.targetWeightKg).toContain('zone de santé');
   });
 
-  it('refuse une personne mineure ou une date de naissance impossible', async () => {
+  it('refuse avant 16 ans ou une date de naissance impossible', async () => {
     const save = (birthDate: string) =>
       request(app)
         .put('/api/profile')
         .set('Cookie', alice)
         .send({ ...profile, birthDate });
 
-    const minor = await save(`${new Date().getFullYear() - 12}-06-15`);
+    const minor = await save(`${new Date().getFullYear() - 15}-01-01`);
     expect(minor.status).toBe(400);
-    expect(minor.body.fields.birthDate).toContain('18 ans');
+    expect(minor.body.fields.birthDate).toContain('16 ans');
     expect((await save('2090-01-01')).body.fields.birthDate).toBe('Date invalide');
     expect((await save('1800-01-01')).body.fields.birthDate).toBe('Date invalide');
+  });
+
+  it('entre 16 et 18 ans : accepte le maintien, refuse un objectif de poids', async () => {
+    const teen = { ...profile, birthDate: `${new Date().getFullYear() - 17}-01-01` };
+    const save = (body: object) => request(app).put('/api/profile').set('Cookie', alice).send(body);
+
+    for (const goalType of ['lose', 'gain']) {
+      const refused = await save({ ...teen, goalType, targetWeightKg: null });
+      expect(refused.status).toBe(400);
+      expect(refused.body.fields.goalType).toContain('18 ans');
+    }
+
+    const maintain = { ...teen, goalType: 'maintain', weeklyRateKg: null, targetWeightKg: null };
+    const saved = await save(maintain);
+    expect(saved.status).toBe(200);
+    expect(saved.body.targets.weeklyRateKg).toBe(0);
+
+    // Remet le profil adulte pour les tests suivants
+    expect((await save(profile)).status).toBe(200);
   });
 
   it('passe en maintien quand le poids visé est atteint, et le profil reste modifiable', async () => {
