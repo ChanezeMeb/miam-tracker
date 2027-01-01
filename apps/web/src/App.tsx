@@ -3,10 +3,12 @@ import { AppLayout } from '@/components/AppLayout';
 import { RequireAuth } from '@/components/RequireAuth';
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage';
 import { AccountPage } from '@/pages/AccountPage';
+import { GoalPage } from '@/pages/GoalPage';
 import { HomePage } from '@/pages/HomePage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PrivacyPage } from '@/pages/PrivacyPage';
+import { WeightPage } from '@/pages/WeightPage';
 
 const router = createBrowserRouter([
   // Pages accessibles sans connexion
@@ -22,6 +24,8 @@ const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: '/', element: <HomePage /> },
+          { path: '/poids', element: <WeightPage /> },
+          { path: '/objectif', element: <GoalPage /> },
           { path: '/compte', element: <AccountPage /> },
         ],
       },
