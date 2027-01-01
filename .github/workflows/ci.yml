@@ -19,6 +19,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
+    # Une base PostgreSQL jetable, le temps de la CI, pour les tests de l'API
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: miam
+          POSTGRES_PASSWORD: miam_ci_password
+          POSTGRES_DB: miam_tracker_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U miam -d miam_tracker_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Valeurs propres à la CI (aucun vrai secret)
+    env:
+      DATABASE_URL: postgresql://miam:miam_ci_password@localhost:5432/miam_tracker_test
+      BETTER_AUTH_SECRET: cle-de-ci-uniquement-pas-un-vrai-secret-0123456789
+      BETTER_AUTH_URL: http://localhost:5173
+
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v7
@@ -31,6 +53,9 @@ jobs:
 
       - name: Installer les dépendances
         run: npm ci
+
+      - name: Créer les tables (migrations Prisma)
+        run: npm run db:deploy
 
       - name: Vérifier (format, lint, types, tests)
         run: npm run check

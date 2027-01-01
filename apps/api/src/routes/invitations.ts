@@ -1,0 +1,72 @@
+import { acceptInvitationSchema, type AcceptInvitationInput } from '@miam/shared';
+import { APIError } from 'better-auth';
+import { fromNodeHeaders } from 'better-auth/node';
+import { Router } from 'express';
+import { auth } from '../auth/auth.js';
+import { prisma } from '../db/prisma.js';
+import { createInvitation } from '../invitations/createInvitation.js';
+import { hashInvitationCode } from '../invitations/invitationCode.js';
+import { requireAuth } from '../middlewares/requireAuth.js';
+import { requireRole } from '../middlewares/requireRole.js';
+import { validateBody } from '../middlewares/validateBody.js';
+
+export const invitationsRouter = Router();
+
+// Une admin crée une invitation (valable 7 jours)
+invitationsRouter.post('/', requireAuth, requireRole('admin'), async (req, res) => {
+  const invitation = await createInvitation(req.user?.id ?? null);
+  res.status(201).json(invitation);
+});
+
+// Un proche crée son compte avec un code d'invitation
+invitationsRouter.post('/accept', validateBody(acceptInvitationSchema), async (req, res) => {
+  const { code, email, password, firstName, lastName, pseudo } = req.body as AcceptInvitationInput;
+  const now = new Date();
+
+  // Réserve l'invitation de façon atomique : deux inscriptions simultanées
+  // avec le même code ne peuvent pas réussir toutes les deux
+  const invitation = await prisma.invitation.findUnique({
+    where: { codeHash: hashInvitationCode(code) },
+    select: { id: true },
+  });
+  const claimed = invitation
+    ? await prisma.invitation.updateMany({
+        where: { id: invitation.id, usedAt: null, expiresAt: { gt: now } },
+        data: { usedAt: now },
+      })
+    : { count: 0 };
+
+  if (!invitation || claimed.count === 0) {
+    res.status(400).json({ error: "Code d'invitation invalide, expiré ou déjà utilisé" });
+    return;
+  }
+
+  try {
+    const { headers, response } = await auth.api.signUpEmail({
+      body: { email, password, name: firstName, lastName, pseudo },
+      headers: fromNodeHeaders(req.headers), // pour enregistrer l'appareil de la session
+      returnHeaders: true,
+    });
+
+    await prisma.invitation.update({
+      where: { id: invitation.id },
+      data: { usedById: response.user.id },
+    });
+
+    // Transmet le cookie de session : la personne est connectée directement
+    const cookies = headers.getSetCookie();
+    if (cookies.length > 0) {
+      res.setHeader('Set-Cookie', cookies);
+    }
+    res.status(201).json({ user: response.user });
+  } catch (error) {
+    // Échec de la création : l'invitation redevient utilisable
+    await prisma.invitation.update({ where: { id: invitation.id }, data: { usedAt: null } });
+
+    if (error instanceof APIError && error.body?.code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL') {
+      res.status(409).json({ error: 'Un compte existe déjà avec cette adresse email' });
+      return;
+    }
+    throw error;
+  }
+});

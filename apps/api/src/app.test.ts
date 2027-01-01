@@ -6,8 +6,8 @@ import { createApp } from './app.js';
 const app = createApp();
 
 describe('API', () => {
-  it('GET /health répond 200 avec {status: "ok" }', async () => {
-    const response = await request(app).get('/health');
+  it('GET /api/health répond 200 avec {status: "ok" }', async () => {
+    const response = await request(app).get('/api/health');
 
     expect(response.status).toBe(200);
     // La réponse respecte le contrat partagé avec le front (lève une erreur sinon)
@@ -23,7 +23,7 @@ describe('API', () => {
 
   it('renvoie une 400 pour un JSON invalide', async () => {
     const response = await request(app)
-      .post('/health')
+      .post('/api/health')
       .set('Content-Type', 'application/json')
       .send('{oups');
 
