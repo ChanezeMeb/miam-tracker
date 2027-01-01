@@ -3,6 +3,7 @@ import { FormField } from '@/components/FormField';
 import { Button } from '@/components/ui/button';
 import { ApiError, apiFetch } from '@/lib/apiFetch';
 import { todayIsoDate } from '@/lib/format';
+import { normalizeNumber } from '@/lib/normalizeNumber';
 
 type WeightFormProps = {
   onSaved: () => void;
@@ -18,12 +19,7 @@ export function WeightForm({ onSaved, onCancel }: WeightFormProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const number = (name: string) => {
-      const value = String(form.get(name) ?? '')
-        .replace(',', '.')
-        .trim();
-      return value === '' ? null : Number(value);
-    };
+    const number = (name: string) => normalizeNumber(String(form.get(name) ?? ''));
 
     setSaving(true);
     setError(null);

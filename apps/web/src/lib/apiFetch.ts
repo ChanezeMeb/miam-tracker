@@ -17,6 +17,9 @@ export async function apiFetch<T>(
     method: options.method ?? 'GET',
     headers: options.body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  }).catch(() => {
+    // Coupure réseau : fetch échoue sans réponse
+    throw new ApiError('Connexion impossible. Vérifie ton réseau et réessaie.', 0);
   });
 
   if (!response.ok) {

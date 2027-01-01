@@ -83,6 +83,15 @@ describe('Pesées', () => {
       .send({ weightKg: 5, bodyFatPct: null, note: null });
     expect(tooLight.status).toBe(400);
   });
+
+  it('refusent une masse grasse mal saisie au lieu de l’ignorer', async () => {
+    const response = await request(app)
+      .put('/api/weights/2026-12-21')
+      .set('Cookie', alice)
+      .send({ weightKg: '70.5', bodyFatPct: 'abc', note: null });
+    expect(response.status).toBe(400);
+    expect(response.body.fields.bodyFatPct).toBe('Entre 2 et 70 %');
+  });
 });
 
 describe('Profil et objectif', () => {

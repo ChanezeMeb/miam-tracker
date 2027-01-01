@@ -23,6 +23,7 @@ export function WeightPage() {
   const [range, setRange] = useState<number>(30);
   const [adding, setAdding] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const entries = weights.data?.entries ?? [];
   const latest = entries.at(-1);
@@ -35,14 +36,21 @@ export function WeightPage() {
   function refresh() {
     setAdding(false);
     setSaved(true);
+    setDeleteError(null);
     weights.reload();
     profile.reload();
   }
 
   async function remove(date: string) {
     if (!window.confirm(`Supprimer la pesée du ${formatLongDate(date).toLowerCase()} ?`)) return;
-    await apiFetch(`/weights/${date}`, { method: 'DELETE' });
     setSaved(false);
+    setDeleteError(null);
+    try {
+      await apiFetch(`/weights/${date}`, { method: 'DELETE' });
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Une erreur est survenue, réessaie.');
+      return;
+    }
     weights.reload();
     profile.reload();
   }
@@ -57,6 +65,7 @@ export function WeightPage() {
             onClick={() => {
               setAdding(true);
               setSaved(false);
+              setDeleteError(null);
             }}
           >
             <Plus className="size-4" aria-hidden />
@@ -66,6 +75,7 @@ export function WeightPage() {
       </header>
 
       {saved && <Notice variant="success">Ta pesée est enregistrée.</Notice>}
+      {deleteError && <Notice variant="warning">{deleteError}</Notice>}
       {weights.error && <Notice variant="warning">{weights.error}</Notice>}
       {adding && <WeightForm onSaved={refresh} onCancel={() => setAdding(false)} />}
 
@@ -98,7 +108,7 @@ export function WeightPage() {
                   aria-pressed={range === id}
                   onClick={() => setRange(id)}
                   className={cn(
-                    'h-8 rounded-[9px] px-2.5 text-xs font-semibold text-muted-foreground',
+                    'h-8 rounded-[9px] px-2.5 text-xs font-semibold whitespace-nowrap text-muted-foreground',
                     range === id && 'bg-card text-foreground shadow-sm',
                   )}
                 >

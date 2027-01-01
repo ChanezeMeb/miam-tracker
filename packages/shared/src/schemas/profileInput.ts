@@ -16,7 +16,11 @@ export const profileInputSchema = z
     activityLevel: z.enum(activityLevels, { error: 'Choisis ton niveau d’activité' }),
     goalType: z.enum(['lose', 'maintain', 'gain'], { error: 'Choisis un objectif' }),
     weeklyRateKg: z.union([z.literal(0.25), z.literal(0.5)]).nullable(),
-    targetWeightKg: z.coerce.number().min(30).max(300).nullable(),
+    targetWeightKg: z.coerce
+      .number({ error: 'Poids invalide' })
+      .min(30, 'Poids invalide')
+      .max(300, 'Poids invalide')
+      .nullable(),
     addExerciseCalories: z.boolean(),
   })
   .refine((profile) => profile.goalType === 'maintain' || profile.weeklyRateKg !== null, {

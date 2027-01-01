@@ -22,6 +22,7 @@ import { activityLabels } from '@/lib/activityLabels';
 import { ApiError, apiFetch } from '@/lib/apiFetch';
 import type { Profile, ProfileResponse } from '@/lib/apiTypes';
 import { formatKg, formatNumber, todayIsoDate } from '@/lib/format';
+import { normalizeNumber } from '@/lib/normalizeNumber';
 import { cn } from '@/lib/utils';
 
 type FormState = {
@@ -53,8 +54,8 @@ const goalOptions: { value: GoalType; label: string }[] = [
 ];
 
 function parseNumber(value: string): number | null {
-  const normalized = value.replace(',', '.').trim();
-  return normalized === '' ? null : Number(normalized);
+  const normalized = normalizeNumber(value);
+  return normalized === null ? null : Number(normalized);
 }
 
 function toForm(profile: Profile | null): FormState {
@@ -167,7 +168,8 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
           activityLevel: form.activityLevel,
           goalType: form.goalType,
           weeklyRateKg,
-          targetWeightKg: form.goalType === 'maintain' ? null : parseNumber(form.targetWeightKg),
+          targetWeightKg:
+            form.goalType === 'maintain' ? null : normalizeNumber(form.targetWeightKg),
           addExerciseCalories: form.addExerciseCalories,
         },
       });
