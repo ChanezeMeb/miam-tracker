@@ -1,15 +1,19 @@
 {
   "name": "@miam/shared",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": {
+      "@miam/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ChanezeMeb/miam-tracker.git"
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

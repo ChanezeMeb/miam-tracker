@@ -1,3 +1,4 @@
+import { healthResponseSchema } from '@miam/shared';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
@@ -9,7 +10,8 @@ describe('API', () => {
     const response = await request(app).get('/health');
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ status: 'ok' });
+    // La réponse respecte le contrat partagé avec le front (lève une erreur sinon)
+    expect(healthResponseSchema.parse(response.body)).toEqual({ status: 'ok' });
   });
 
   it('renvoie une 404 en JSON pour une route inconnue', async () => {
