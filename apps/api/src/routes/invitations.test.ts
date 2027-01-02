@@ -1,11 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app.js';
+import { checkPseudo } from '../auth/checkPseudo.js';
 import { env } from '../config/env.js';
 import { prisma } from '../db/prisma.js';
 import { createInvitation as createRealInvitation } from '../invitations/createInvitation.js';
 import { hashInvitationCode } from '../invitations/invitationCode.js';
+
+// Le vrai checkPseudo, mais remplaçable : un test simule deux inscriptions simultanées
+vi.mock('../auth/checkPseudo.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../auth/checkPseudo.js')>();
+  return { checkPseudo: vi.fn(actual.checkPseudo) };
+});
 
 const app = createApp();
 const runId = randomUUID().slice(0, 8);
@@ -167,6 +174,27 @@ describe('Email et pseudo', () => {
       .post('/api/invitations/accept')
       .send({ ...body, pseudo: testPseudo('ines2') });
     expect(retry.status).toBe(201);
+  });
+
+  it('rattrape deux inscriptions simultanées sur le même pseudo', async () => {
+    await signUp('gaia');
+    // La vérification ne voit pas encore l'autre compte : seul l'index unique tranche
+    vi.mocked(checkPseudo).mockImplementationOnce(async (value) => String(value));
+
+    const { code } = await createInvitation(null);
+    const response = await request(app)
+      .post('/api/invitations/accept')
+      .send({
+        code,
+        email: testEmail('gaia2'),
+        password,
+        firstName: 'Gaia',
+        pseudo: testPseudo('gaia'),
+        consent: true,
+      });
+
+    expect(response.status).toBe(409);
+    expect(response.body.fields.pseudo).toBe('Ce pseudo est déjà pris');
   });
 
   it('vérifie aussi le pseudo à la modification du compte', async () => {
