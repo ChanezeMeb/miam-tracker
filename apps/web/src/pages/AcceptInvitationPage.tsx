@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { AuthCard } from '@/components/AuthCard';
 import { FormField } from '@/components/FormField';
 import { Button } from '@/components/ui/button';
+import { ApiError, apiFetch } from '@/lib/apiFetch';
 import { authClient } from '@/lib/authClient';
 
 type FieldErrors = Record<string, string>;
@@ -42,27 +43,14 @@ export function AcceptInvitationPage() {
 
     setFieldErrors({});
     setSubmitting(true);
-    // Coupure réseau : fetch échoue sans réponse (null)
-    const response = await fetch('/api/invitations/accept', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(result.data),
-    }).catch(() => null);
-    setSubmitting(false);
-
-    if (!response) {
-      setError('Connexion impossible. Vérifie ton réseau et réessaie.');
+    try {
+      await apiFetch('/invitations/accept', { method: 'POST', body: result.data });
+    } catch (err) {
+      setFieldErrors(err instanceof ApiError ? err.fields : {});
+      setError(err instanceof Error ? err.message : 'Une erreur est survenue, réessaie.');
       return;
-    }
-
-    if (!response.ok) {
-      const body = (await response.json().catch(() => ({}))) as {
-        error?: string;
-        fields?: FieldErrors;
-      };
-      setFieldErrors(body.fields ?? {});
-      setError(body.error ?? 'Une erreur est survenue, réessaie.');
-      return;
+    } finally {
+      setSubmitting(false);
     }
 
     // Le cookie de session est posé : on rafraîchit la session puis on entre dans l'appli
