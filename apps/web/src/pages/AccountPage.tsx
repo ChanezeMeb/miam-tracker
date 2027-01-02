@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { DeleteAccountCard } from '@/components/DeleteAccountCard';
 import { FormField } from '@/components/FormField';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,7 +11,6 @@ export function AccountPage() {
   const navigate = useNavigate();
   const { data: session } = authClient.useSession();
   const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   if (!session) {
     return null;
@@ -37,23 +37,6 @@ export function AccountPage() {
     }
     formElement.reset();
     setPasswordMessage('Mot de passe modifié.');
-  }
-
-  async function deleteAccount(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const confirmed = window.confirm(
-      'Supprimer ton compte et toutes tes données ? Cette action est définitive.',
-    );
-    if (!confirmed) {
-      return;
-    }
-    const { error } = await authClient.deleteUser({ password: String(form.get('password')) });
-    if (error) {
-      setDeleteError(authErrorMessage(error));
-      return;
-    }
-    navigate('/connexion', { replace: true });
   }
 
   return (
@@ -111,34 +94,7 @@ export function AccountPage() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Supprimer mon compte</CardTitle>
-          <CardDescription>
-            Ton compte et toutes tes données (profil, pesées, repas) seront effacés définitivement.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={deleteAccount} className="flex flex-col gap-4">
-            <FormField
-              id="deletePassword"
-              name="password"
-              label="Confirme avec ton mot de passe"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-            {deleteError && (
-              <p role="alert" className="text-sm text-destructive">
-                {deleteError}
-              </p>
-            )}
-            <Button type="submit" variant="destructive" className="self-start">
-              Supprimer mon compte
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+      <DeleteAccountCard />
     </div>
   );
 }

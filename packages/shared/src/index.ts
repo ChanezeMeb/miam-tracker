@@ -15,6 +15,7 @@ export {
 export { acceptInvitationSchema, type AcceptInvitationInput } from './schemas/acceptInvitation.js';
 export { healthResponseSchema, type HealthResponse } from './schemas/healthResponse.js';
 export { profileInputSchema, type ProfileInput } from './schemas/profileInput.js';
+export { pseudoSchema } from './schemas/pseudo.js';
 export {
   weightDateSchema,
   weightEntryInputSchema,
