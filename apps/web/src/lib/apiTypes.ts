@@ -55,3 +55,17 @@ export type FoodLogEntry = Macros & {
   foodName: string;
   quantityG: number;
 };
+
+// Compte vu par une admin : informations de compte seulement, dates au format ISO
+export type UserAccount = {
+  id: string;
+  firstName: string;
+  pseudo: string;
+  email: string;
+  role: 'admin' | 'user';
+  createdAt: string;
+  consentAt: string;
+  disabledAt: string | null;
+};
+
+export type PendingInvitation = { id: string; createdAt: string; expiresAt: string };

@@ -9,6 +9,7 @@ import { foodsRouter } from './routes/foods.js';
 import { healthRouter } from './routes/health.js';
 import { invitationsRouter } from './routes/invitations.js';
 import { profileRouter } from './routes/profile.js';
+import { usersRouter } from './routes/users.js';
 import { weightsRouter } from './routes/weights.js';
 
 export function createApp(): Express {
@@ -28,6 +29,7 @@ export function createApp(): Express {
   app.use('/api/health', healthRouter);
   app.use('/api/invitations', invitationsRouter);
   app.use('/api/profile', profileRouter);
+  app.use('/api/users', usersRouter);
   app.use('/api/weights', weightsRouter);
 
   app.use(notFound);
