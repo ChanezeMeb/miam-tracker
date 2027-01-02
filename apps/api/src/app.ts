@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { auth } from './auth/auth.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { notFound } from './middlewares/notFound.js';
+import { foodLogRouter } from './routes/foodLog.js';
 import { foodsRouter } from './routes/foods.js';
 import { healthRouter } from './routes/health.js';
 import { invitationsRouter } from './routes/invitations.js';
@@ -22,6 +23,7 @@ export function createApp(): Express {
   app.use(express.json());
 
   // Toutes les routes de l'API sont sous /api (le front les appelle sur le même domaine)
+  app.use('/api/food-log', foodLogRouter);
   app.use('/api/foods', foodsRouter);
   app.use('/api/health', healthRouter);
   app.use('/api/invitations', invitationsRouter);

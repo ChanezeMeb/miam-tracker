@@ -39,9 +39,10 @@ model User {
   accounts           Account[]
   profile            UserProfile?
   weightEntries      WeightEntry[]
-  createdInvitations Invitation[]  @relation("InvitationCreatedBy")
-  usedInvitations    Invitation[]  @relation("InvitationUsedBy")
+  createdInvitations Invitation[]   @relation("InvitationCreatedBy")
+  usedInvitations    Invitation[]   @relation("InvitationUsedBy")
   createdFoods       Food[]
+  foodLogEntries     FoodLogEntry[]
 
   @@map("users")
 }
@@ -217,8 +218,45 @@ model Food {
   createdAt     DateTime      @default(now()) @map("created_at")
   updatedAt     DateTime      @updatedAt @map("updated_at")
 
-  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy  User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  logEntries FoodLogEntry[]
 
   @@index([createdById])
   @@map("foods")
+}
+
+// ---------------------------------------------------------------------------
+// Journal des repas : données personnelles, une ligne par aliment mangé.
+// ---------------------------------------------------------------------------
+
+enum Meal {
+  breakfast
+  lunch
+  dinner
+  snack
+}
+
+model FoodLogEntry {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  date      DateTime @db.Date
+  meal      Meal
+  foodId    String?  @map("food_id")
+  // Nom et valeurs copiés à la saisie : l'historique ne change pas si l'aliment est corrigé
+  foodName  String   @map("food_name")
+  quantityG Float    @map("quantity_g")
+  // Pour la quantité mangée (pas pour 100 g), sans arrondi ; null = non renseigné
+  kcal      Float
+  proteinG  Float?   @map("protein_g")
+  carbsG    Float?   @map("carbs_g")
+  fatG      Float?   @map("fat_g")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food Food? @relation(fields: [foodId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@index([foodId])
+  @@map("food_log_entries")
 }

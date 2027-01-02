@@ -1,5 +1,5 @@
 import { Apple, Scale, Sun, Target } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, ScrollRestoration } from 'react-router';
 import { cn } from '@/lib/utils';
 
 const links = [
@@ -13,6 +13,8 @@ const links = [
 export function AppLayout() {
   return (
     <div className="flex min-h-svh flex-col">
+      {/* Une nouvelle page s'ouvre en haut ; un retour garde la position */}
+      <ScrollRestoration />
       <main className="mx-auto w-full max-w-2xl flex-1 p-4 pb-24">
         <Outlet />
       </main>
