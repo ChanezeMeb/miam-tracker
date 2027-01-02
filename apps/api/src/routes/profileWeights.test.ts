@@ -183,6 +183,37 @@ describe('Profil et objectif', () => {
     expect((await save(70)).status).toBe(400);
   });
 
+  it('arrondit le poids cible au dixième, pour que le même objectif reste reconnu', async () => {
+    const chloe = await createTestUser(app, 'chloe');
+    emails.push(chloe.email);
+    const save = (body: object) =>
+      request(app).put('/api/profile').set('Cookie', chloe.cookies).send(body);
+    const weigh = (date: string, weightKg: number) =>
+      request(app)
+        .put(`/api/weights/${date}`)
+        .set('Cookie', chloe.cookies)
+        .send({ weightKg, bodyFatPct: null, note: null });
+
+    await weigh('2026-12-20', 70);
+    const saved = await save({ ...profile, targetWeightKg: 64.25 });
+    expect(saved.status).toBe(200);
+    expect(saved.body.profile.targetWeightKg).toBe(64.3);
+
+    // Objectif atteint, puis le front renvoie le poids cible tel qu'il est affiché
+    await weigh('2026-12-28', 63.5);
+    const again = await save({ ...profile, targetWeightKg: 64.3, activityLevel: 'light' });
+    expect(again.status).toBe(200);
+    expect(again.body.targets.weeklyRateKg).toBe(0);
+
+    // Même chose pour un poids cible plus précis enregistré avant la règle d'arrondi
+    const user = await prisma.user.findFirstOrThrow({ where: { email: chloe.email } });
+    await prisma.userProfile.update({
+      where: { userId: user.id },
+      data: { targetWeightKg: 64.25 },
+    });
+    expect((await save({ ...profile, targetWeightKg: 64.3 })).status).toBe(200);
+  });
+
   it("n'accepte pas de rôle ni de champ inconnu pour modifier un autre compte", async () => {
     const response = await request(app)
       .put('/api/profile')

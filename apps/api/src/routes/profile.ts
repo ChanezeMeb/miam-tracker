@@ -1,10 +1,16 @@
-import { computeBmi, profileInputSchema, UNDERWEIGHT_BMI, type ProfileInput } from '@miam/shared';
+import {
+  computeBmi,
+  profileInputSchema,
+  roundWeightKg,
+  UNDERWEIGHT_BMI,
+  type ProfileInput,
+} from '@miam/shared';
 import { Router } from 'express';
 import { prisma } from '../db/prisma.js';
 import { requireAuth } from '../middlewares/requireAuth.js';
 import { validateBody } from '../middlewares/validateBody.js';
 import { profileTargets, targetColumns } from '../profile/profileTargets.js';
-import { fromIsoDate, toIsoDate } from '../utils/isoDate.js';
+import { fromIsoDate, toIsoDate, todayIsoDate } from '../utils/isoDate.js';
 
 export const profileRouter = Router();
 
@@ -29,8 +35,11 @@ profileRouter.get('/', async (req, res) => {
   });
 });
 
+// Le jour courant change : le schéma est reconstruit à chaque requête (règles d'âge)
+const validateProfileInput = validateBody(() => profileInputSchema(todayIsoDate()));
+
 // Crée ou modifie le profil et l'objectif ; les objectifs sont recalculés côté API
-profileRouter.put('/', validateBody(profileInputSchema), async (req, res) => {
+profileRouter.put('/', validateProfileInput, async (req, res) => {
   const userId = req.user!.id;
   const input = req.body as ProfileInput;
 
@@ -43,9 +52,14 @@ profileRouter.put('/', validateBody(profileInputSchema), async (req, res) => {
     return;
   }
 
-  // Objectif inchangé : il peut être déjà atteint, on laisse modifier le reste du profil
-  const sameGoal =
-    current?.goalType === input.goalType && current.targetWeightKg === input.targetWeightKg;
+  // Objectif inchangé : il peut être déjà atteint, on laisse modifier le reste du profil.
+  // Poids cible arrondi des deux côtés : le schéma arrondit ce qui arrive, et la base peut
+  // contenir une valeur plus précise enregistrée avant cette règle.
+  const currentTarget =
+    current?.targetWeightKg === null || current?.targetWeightKg === undefined
+      ? null
+      : roundWeightKg(current.targetWeightKg);
+  const sameGoal = current?.goalType === input.goalType && currentTarget === input.targetWeightKg;
   const targetWeightError = checkTargetWeight(input, latest.weightKg, sameGoal);
   if (targetWeightError) {
     res.status(400).json({
@@ -81,7 +95,8 @@ profileRouter.put('/', validateBody(profileInputSchema), async (req, res) => {
   });
 });
 
-// Le poids cible doit aller dans le sens de l'objectif (sauf s'il est déjà enregistré), et jamais sous un IMC de 18,5
+// Le poids cible doit aller dans le sens de l'objectif (sauf s'il est déjà enregistré),
+// et jamais sous un IMC de 18,5
 function checkTargetWeight(
   input: ProfileInput,
   currentKg: number,

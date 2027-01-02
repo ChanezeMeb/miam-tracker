@@ -3,8 +3,10 @@ import {
   birthDateSchema,
   computeBmi,
   computeTargets,
+  isGoalReached,
   isMinor,
   maxLossRate,
+  roundWeightKg,
   type ActivityLevel,
   type GoalType,
   type Sex,
@@ -146,9 +148,13 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
   // Poids visé pris en compte seulement s'il est déjà enregistré : il peut alors être atteint.
   // Un nouveau poids visé dans le mauvais sens est refusé à l'enregistrement.
   const savedTargetKg =
-    profile?.goalType === goalType && profile.targetWeightKg === parseNumber(form.targetWeightKg)
-      ? profile.targetWeightKg
+    profile?.goalType === goalType &&
+    profile.targetWeightKg !== null &&
+    roundWeightKg(profile.targetWeightKg) === parseNumber(form.targetWeightKg)
+      ? roundWeightKg(profile.targetWeightKg)
       : null;
+  // Objectif atteint : le budget passe en maintien, le rythme n'a plus d'effet
+  const goalReached = isGoalReached({ goalType, targetWeightKg: savedTargetKg, weightKg });
 
   // Aperçu du calcul en direct (l'API refait le même calcul à l'enregistrement)
   const preview =
@@ -156,7 +162,7 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
     form.sex &&
     heightCm &&
     heightCm >= 100 &&
-    birthDateSchema.safeParse(form.birthDate).success
+    birthDateSchema(todayIsoDate()).safeParse(form.birthDate).success
       ? computeTargets({
           sex: form.sex,
           birthDate: form.birthDate,
@@ -275,8 +281,9 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
           <span className="text-sm font-semibold text-[#4b3f36]">Rythme</span>
           <div className="grid grid-cols-2 gap-2">
             {([0.25, 0.5] as const).map((rate) => {
-              const disabled = goalType === 'lose' && (lossMax === null || rate > lossMax);
-              const selected = weeklyRateKg === rate;
+              const disabled =
+                goalReached || (goalType === 'lose' && (lossMax === null || rate > lossMax));
+              const selected = !goalReached && weeklyRateKg === rate;
               return (
                 <button
                   key={rate}

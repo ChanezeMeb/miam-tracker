@@ -63,8 +63,10 @@ export function maxLossRate(bmi: number): number | null {
   return 0.5;
 }
 
+type GoalProgress = Pick<TargetsInput, 'goalType' | 'targetWeightKg' | 'weightKg'>;
+
 // Le poids visé est-il atteint (ou dépassé) ?
-function isGoalReached({ goalType, targetWeightKg, weightKg }: TargetsInput): boolean {
+export function isGoalReached({ goalType, targetWeightKg, weightKg }: GoalProgress): boolean {
   if (targetWeightKg === null) return false;
   if (goalType === 'lose') return weightKg <= targetWeightKg;
   if (goalType === 'gain') return weightKg >= targetWeightKg;
