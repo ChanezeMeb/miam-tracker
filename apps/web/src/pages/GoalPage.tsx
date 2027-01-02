@@ -33,6 +33,7 @@ type FormState = {
   goalType: GoalType;
   weeklyRateKg: 0.25 | 0.5 | null;
   targetWeightKg: string;
+  // Réglage caché jusqu'au suivi du sport (V2) : le sport est déjà compté dans activityLevel
   addExerciseCalories: boolean;
 };
 
@@ -227,9 +228,10 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="activityLevel">Niveau d'activité</Label>
+          <Label htmlFor="activityLevel">Ta semaine type</Label>
           <select
             id="activityLevel"
+            aria-describedby="activityLevel-hint"
             value={form.activityLevel}
             onChange={(e) => update('activityLevel', e.target.value as ActivityLevel)}
             className="h-10 rounded-lg border border-input bg-card px-3 text-sm"
@@ -240,6 +242,9 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
               </option>
             ))}
           </select>
+          <p id="activityLevel-hint" className="text-xs text-muted-foreground">
+            On compte toute ta semaine, pas seulement le sport. Tu pourras changer à tout moment.
+          </p>
         </div>
       </section>
 
@@ -326,24 +331,6 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
           </p>
         </section>
       )}
-
-      <label className="flex cursor-pointer items-center gap-3 rounded-[18px] bg-card px-4 py-3">
-        <span className="flex-1 text-sm leading-snug">
-          Ajouter les calories du sport au budget du jour
-        </span>
-        <input
-          type="checkbox"
-          className="peer sr-only"
-          checked={form.addExerciseCalories}
-          onChange={(e) => update('addExerciseCalories', e.target.checked)}
-        />
-        <span
-          aria-hidden
-          className="flex h-7 w-12 shrink-0 items-center rounded-full bg-input p-[3px] peer-checked:justify-end peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
-        >
-          <span className="size-[22px] rounded-full bg-white" />
-        </span>
-      </label>
 
       {message && <Notice variant={message.variant}>{message.text}</Notice>}
       <Button type="submit" disabled={saving} className="h-11 rounded-full">
