@@ -167,6 +167,7 @@ Principes :
 - Les tables ne sont créées qu'au moment où la feature qui en a besoin est développée.
 - Toutes les données personnelles ont un `user_id` et sont supprimées avec le compte (`onDelete: Cascade`).
 - Unités fixes en base : kg, cm, g, kcal, minutes.
+- Tout poids est arrondi au dixième de kilo — à la saisie, en base et dans les comparaisons (`roundWeightKg` dans `packages/shared`) : sinon une valeur enregistrée plus précise ne correspond plus à celle qui est affichée.
 
 Validé :
 
