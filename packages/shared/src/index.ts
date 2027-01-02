@@ -1,4 +1,9 @@
 // Point d'entrée du paquet partagé : tout ce que le front et l'API peuvent importer
+export { barcodeSchema, productChoiceSchema, type ProductChoice } from './foods/barcodeSchema.js';
+export { foodInputSchema, type FoodInput } from './foods/foodInput.js';
+export { foodSearchSchema, MIN_SEARCH_LENGTH } from './foods/foodSearchSchema.js';
+export { hasUnusualValues } from './foods/hasUnusualValues.js';
+export { nutritionSchema, type Nutrition } from './foods/nutritionSchema.js';
 export { activityFactors, activityLevels, type ActivityLevel } from './nutrition/activityLevels.js';
 export { computeAge } from './nutrition/computeAge.js';
 export { computeBmi } from './nutrition/computeBmi.js';
