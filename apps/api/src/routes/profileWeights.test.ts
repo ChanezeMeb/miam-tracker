@@ -131,6 +131,89 @@ describe('Profil et objectif', () => {
     expect(response.body.fields.targetWeightKg).toContain('zone de santé');
   });
 
+  it('refuse avant 16 ans ou une date de naissance impossible', async () => {
+    const save = (birthDate: string) =>
+      request(app)
+        .put('/api/profile')
+        .set('Cookie', alice)
+        .send({ ...profile, birthDate });
+
+    const minor = await save(`${new Date().getFullYear() - 15}-01-01`);
+    expect(minor.status).toBe(400);
+    expect(minor.body.fields.birthDate).toContain('16 ans');
+    expect((await save('2090-01-01')).body.fields.birthDate).toBe('Date invalide');
+    expect((await save('1800-01-01')).body.fields.birthDate).toBe('Date invalide');
+  });
+
+  it('entre 16 et 18 ans : accepte le maintien, refuse un objectif de poids', async () => {
+    const teen = { ...profile, birthDate: `${new Date().getFullYear() - 17}-01-01` };
+    const save = (body: object) => request(app).put('/api/profile').set('Cookie', alice).send(body);
+
+    for (const goalType of ['lose', 'gain']) {
+      const refused = await save({ ...teen, goalType, targetWeightKg: null });
+      expect(refused.status).toBe(400);
+      expect(refused.body.fields.goalType).toContain('18 ans');
+    }
+
+    const maintain = { ...teen, goalType: 'maintain', weeklyRateKg: null, targetWeightKg: null };
+    const saved = await save(maintain);
+    expect(saved.status).toBe(200);
+    expect(saved.body.targets.weeklyRateKg).toBe(0);
+
+    // Remet le profil adulte pour les tests suivants
+    expect((await save(profile)).status).toBe(200);
+  });
+
+  it('passe en maintien quand le poids visé est atteint, et le profil reste modifiable', async () => {
+    await request(app)
+      .put('/api/weights/2026-12-28')
+      .set('Cookie', alice)
+      .send({ weightKg: 63.5, bodyFatPct: null, note: null });
+    const reached = await request(app).get('/api/profile').set('Cookie', alice);
+    expect(reached.body.targets.weeklyRateKg).toBe(0);
+    expect(reached.body.profile.targetCalories).toBe(reached.body.targets.targetCalories);
+
+    const save = (targetWeightKg: number) =>
+      request(app)
+        .put('/api/profile')
+        .set('Cookie', alice)
+        .send({ ...profile, targetWeightKg, addExerciseCalories: true });
+    expect((await save(profile.targetWeightKg)).status).toBe(200);
+    // Un nouvel objectif dans le mauvais sens reste refusé
+    expect((await save(70)).status).toBe(400);
+  });
+
+  it('arrondit le poids cible au dixième, pour que le même objectif reste reconnu', async () => {
+    const chloe = await createTestUser(app, 'chloe');
+    emails.push(chloe.email);
+    const save = (body: object) =>
+      request(app).put('/api/profile').set('Cookie', chloe.cookies).send(body);
+    const weigh = (date: string, weightKg: number) =>
+      request(app)
+        .put(`/api/weights/${date}`)
+        .set('Cookie', chloe.cookies)
+        .send({ weightKg, bodyFatPct: null, note: null });
+
+    await weigh('2026-12-20', 70);
+    const saved = await save({ ...profile, targetWeightKg: 64.25 });
+    expect(saved.status).toBe(200);
+    expect(saved.body.profile.targetWeightKg).toBe(64.3);
+
+    // Objectif atteint, puis le front renvoie le poids cible tel qu'il est affiché
+    await weigh('2026-12-28', 63.5);
+    const again = await save({ ...profile, targetWeightKg: 64.3, activityLevel: 'light' });
+    expect(again.status).toBe(200);
+    expect(again.body.targets.weeklyRateKg).toBe(0);
+
+    // Même chose pour un poids cible plus précis enregistré avant la règle d'arrondi
+    const user = await prisma.user.findFirstOrThrow({ where: { email: chloe.email } });
+    await prisma.userProfile.update({
+      where: { userId: user.id },
+      data: { targetWeightKg: 64.25 },
+    });
+    expect((await save({ ...profile, targetWeightKg: 64.3 })).status).toBe(200);
+  });
+
   it("n'accepte pas de rôle ni de champ inconnu pour modifier un autre compte", async () => {
     const response = await request(app)
       .put('/api/profile')

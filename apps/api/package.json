@@ -16,6 +16,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:format": "prisma format",
+    "import:ciqual": "tsx --conditions=@miam/source --env-file=../../.env src/scripts/importCiqual.ts",
     "invite": "tsx --conditions=@miam/source --env-file=../../.env src/scripts/invite.ts",
     "make-admin": "tsx --conditions=@miam/source --env-file=../../.env src/scripts/makeAdmin.ts"
   },

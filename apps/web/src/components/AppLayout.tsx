@@ -1,9 +1,10 @@
-import { Scale, Sun, Target } from 'lucide-react';
+import { Apple, Scale, Sun, Target } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 import { cn } from '@/lib/utils';
 
 const links = [
   { to: '/', label: "Aujourd'hui", icon: Sun },
+  { to: '/aliments', label: 'Aliments', icon: Apple },
   { to: '/poids', label: 'Poids', icon: Scale },
   { to: '/objectif', label: 'Objectif', icon: Target },
 ];
@@ -25,7 +26,7 @@ export function AppLayout() {
             <li key={to} className="flex-1">
               <NavLink
                 to={to}
-                end
+                end={to === '/'}
                 className={({ isActive }) =>
                   cn(
                     'flex flex-col items-center gap-1 py-3 text-xs text-muted-foreground',

@@ -27,7 +27,7 @@ model User {
   emailVerified Boolean   @default(false) @map("email_verified")
   firstName     String    @map("first_name")
   lastName      String?   @map("last_name")
-  pseudo        String
+  pseudo        String    @unique @db.Citext // unique sans tenir compte des majuscules
   image         String? // imposé par Better Auth, inutilisé
   role          Role      @default(user)
   consentAt     DateTime  @map("consent_at")
@@ -41,6 +41,7 @@ model User {
   weightEntries      WeightEntry[]
   createdInvitations Invitation[]  @relation("InvitationCreatedBy")
   usedInvitations    Invitation[]  @relation("InvitationUsedBy")
+  createdFoods       Food[]
 
   @@map("users")
 }
@@ -172,4 +173,52 @@ model WeightEntry {
 
   @@unique([userId, date])
   @@map("weight_entries")
+}
+
+// ---------------------------------------------------------------------------
+// Aliments : catalogue commun à tous les comptes.
+// Valeurs nutritionnelles pour 100 g (100 ml comptent comme 100 g).
+// ---------------------------------------------------------------------------
+
+enum FoodSource {
+  ciqual
+  open_food_facts
+  user
+}
+
+// Modération des contenus partagés : une admin peut masquer un contenu
+enum ContentStatus {
+  visible
+  hidden
+}
+
+model Food {
+  id            String        @id @default(uuid())
+  name          String
+  brand         String?
+  source        FoodSource
+  barcode       String?       @unique
+  ciqualCode    String?       @unique @map("ciqual_code")
+  kcal          Float
+  // null = valeur non renseignée par la source (à ne jamais afficher comme 0)
+  proteinG      Float?        @map("protein_g")
+  carbsG        Float?        @map("carbs_g")
+  fatG          Float?        @map("fat_g")
+  fiberG        Float?        @map("fiber_g")
+  sugarsG       Float?        @map("sugars_g")
+  saturatedFatG Float?        @map("saturated_fat_g")
+  saltG         Float?        @map("salt_g")
+  // Portion type, ex. « 1 pot » = 125 g
+  servingLabel  String?       @map("serving_label")
+  servingG      Float?        @map("serving_g")
+  status        ContentStatus @default(visible)
+  // Vidé à la suppression du compte : l'aliment reste, sans son auteur
+  createdById   String?       @map("created_by_id")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([createdById])
+  @@map("foods")
 }

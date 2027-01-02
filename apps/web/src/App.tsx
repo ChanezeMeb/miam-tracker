@@ -3,6 +3,9 @@ import { AppLayout } from '@/components/AppLayout';
 import { RequireAuth } from '@/components/RequireAuth';
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage';
 import { AccountPage } from '@/pages/AccountPage';
+import { CreateFoodPage } from '@/pages/CreateFoodPage';
+import { FoodPage } from '@/pages/FoodPage';
+import { FoodsPage } from '@/pages/FoodsPage';
 import { GoalPage } from '@/pages/GoalPage';
 import { HomePage } from '@/pages/HomePage';
 import { LoginPage } from '@/pages/LoginPage';
@@ -24,6 +27,9 @@ const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: '/', element: <HomePage /> },
+          { path: '/aliments', element: <FoodsPage /> },
+          { path: '/aliments/nouveau', element: <CreateFoodPage /> },
+          { path: '/aliments/:id', element: <FoodPage /> },
           { path: '/poids', element: <WeightPage /> },
           { path: '/objectif', element: <GoalPage /> },
           { path: '/compte', element: <AccountPage /> },

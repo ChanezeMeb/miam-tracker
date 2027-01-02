@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
+import { DisabledAccountPage } from '@/pages/DisabledAccountPage';
 import { authClient } from '@/lib/authClient';
 
 // Protège les pages : sans session, redirige vers la connexion puis revient ici
@@ -12,6 +13,11 @@ export function RequireAuth() {
 
   if (!session) {
     return <Navigate to="/connexion" replace state={{ from: location.pathname }} />;
+  }
+
+  // Désactivé : ni navigation ni données, seulement se déconnecter ou tout supprimer
+  if (session.user.disabledAt) {
+    return <DisabledAccountPage />;
   }
 
   return <Outlet />;

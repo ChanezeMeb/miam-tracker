@@ -109,6 +109,15 @@ packages/
 - Express : une route par ressource dans `routes/` ; les erreurs remontent à `errorHandler` (réponses d'erreur en JSON `{ error: "..." }`)
 - Prisma : toujours importer le client depuis `src/db/prisma.ts` (jamais de `new PrismaClient()` ailleurs)
 
+## Choix à ne pas « simplifier »
+
+Le détail est en commentaire dans le code.
+
+- Open Food Facts : recherche par bouton et `createRateLimit`, car ils bloquent au-delà de 10 recherches/min
+- Produit de marque : le front envoie seulement le code-barres, l'API relit la fiche (sinon, fausses calories possibles)
+- Valeur nutritionnelle manquante = `null`, jamais 0 (donc pas de `z.coerce.number()`, qui change un champ vide en 0)
+- Licences obligatoires : lien Open Food Facts sur les fiches, `build.license` et `geist-license.txt`
+
 ## Règles importantes
 
 1. **Petits changements** : une tâche = un périmètre limité. Ne pas refactorer du code hors du sujet demandé.
@@ -146,12 +155,17 @@ Le poids et l'alimentation de tierces personnes sont des données sensibles.
 
 ## Règles métier
 
-- Calcul des besoins : métabolisme de base avec la formule de **Mifflin-St Jeor**, multiplié par le coefficient d'activité (1,2 / 1,375 / 1,55 / 1,725 / 1,9).
-- Objectif calorique : privilégier une **perte lente et durable**. Règles vérifiées côté API :
+- Calcul des besoins (18 ans et plus) : métabolisme de base avec la formule de **Mifflin-St Jeor**, multiplié par le coefficient d'activité (1,2 / 1,375 / 1,55 / 1,725 / 1,9).
+- Objectif calorique (18 ans et plus) : privilégier une **perte lente et durable**. Règles vérifiées côté API :
   - IMC < 18,5 : objectif « perdre » refusé, avec un message bienveillant ;
   - IMC entre 18,5 et 25 : perte de 0,25 kg/semaine au maximum, avec un message neutre (le poids est déjà dans la zone de santé) ;
   - IMC > 25 : perte de 0,5 kg/semaine au maximum ;
-  - dans tous les cas : déficit limité à 20 % de la dépense, et jamais sous **1200 kcal/jour pour une femme** ou **1500 kcal/jour pour un homme**.
+  - dans tous les cas : déficit limité à 20 % de la dépense, et jamais sous **1200 kcal/jour pour une femme** ou **1500 kcal/jour pour un homme** ;
+  - poids visé atteint (perte ou prise) : le budget passe en maintien, avec un message positif.
+- Âge, vérifié côté API :
+  - moins de 16 ans : pas de calcul des besoins ;
+  - **16-17 ans : budget de maintien seulement**, même en cas de surpoids. Pas d'objectif de poids, pas d'IMC affiché, et le même message pour tous, qui oriente vers le médecin ;
+  - calcul pour les 16-17 ans : équations de **Henry 2005** (poids et taille), coefficient d'activité de 1,4 au minimum, + 1 % pour la croissance, protéines à 15 % des calories (au moins 0,87 g/kg).
 - Ton de l'interface : encourageant et neutre, jamais culpabilisant (pas de rouge agressif ni de messages négatifs sur un dépassement).
 
 ## Modèle de données
@@ -162,6 +176,7 @@ Principes :
 - Les tables ne sont créées qu'au moment où la feature qui en a besoin est développée.
 - Toutes les données personnelles ont un `user_id` et sont supprimées avec le compte (`onDelete: Cascade`).
 - Unités fixes en base : kg, cm, g, kcal, minutes.
+- Tout poids est arrondi au dixième de kilo — à la saisie, en base et dans les comparaisons (`roundWeightKg` dans `packages/shared`) : sinon une valeur enregistrée plus précise ne correspond plus à celle qui est affichée.
 
 Validé :
 

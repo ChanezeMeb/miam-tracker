@@ -27,6 +27,7 @@
     "db:deploy": "npm run db:deploy -w @miam/api",
     "db:studio": "npm run db:studio -w @miam/api",
     "dev:api": "npm run dev -w @miam/api",
+    "import:ciqual": "npm run import:ciqual -w @miam/api",
     "invite": "npm run invite -w @miam/api",
     "make-admin": "npm run make-admin -w @miam/api --",
     "dev:web": "npm run dev -w @miam/web",

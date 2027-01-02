@@ -1,4 +1,4 @@
-import type { ActivityLevel, GoalType, Sex, Targets } from '@miam/shared';
+import type { ActivityLevel, GoalType, Nutrition, Sex, Targets } from '@miam/shared';
 
 // Formes des réponses de l'API utilisées par le front
 export type WeightEntry = {
@@ -27,4 +27,22 @@ export type ProfileResponse = {
   profile: Profile | null;
   latestWeightKg: number | null;
   targets: Targets | null;
+};
+
+export type Food = Nutrition & {
+  id: string;
+  name: string;
+  brand: string | null;
+  source: 'ciqual' | 'open_food_facts' | 'user';
+  barcode: string | null;
+  servingLabel: string | null;
+  servingG: number | null;
+  isMine: boolean;
+};
+
+// Produit de marque trouvé chez Open Food Facts, pas encore dans notre base
+export type Product = Nutrition & {
+  barcode: string;
+  name: string;
+  brand: string | null;
 };

@@ -23,6 +23,10 @@ export function PrivacyPage() {
           <li>Ton suivi : pesées, mensurations et repas.</li>
         </ul>
         <p>
+          Quand tu cherches un produit de marque, le texte ou le code-barres est envoyé à Open Food
+          Facts, sans rien qui permette de savoir que c'est toi.
+        </p>
+        <p>
           Ces données servent uniquement à calculer tes besoins et à afficher ton suivi. Elles ne
           sont ni vendues, ni partagées, ni utilisées pour de la publicité.
         </p>
@@ -33,6 +37,10 @@ export function PrivacyPage() {
         <p>
           Toi seul·e. Les administratrices voient seulement les informations de ton compte (prénom,
           pseudo, email), jamais tes pesées, tes repas ni ton profil santé.
+        </p>
+        <p>
+          Seule exception : les aliments que tu crées rejoignent la liste commune et sont visibles
+          par tout le monde, sans ton nom.
         </p>
       </section>
 

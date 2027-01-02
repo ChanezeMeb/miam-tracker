@@ -15,6 +15,11 @@ export default defineConfig(({ mode }) => {
       // Lit @miam/shared directement depuis src/ (sans build), comme l'API
       conditions: ['@miam/source', ...defaultClientConditions],
     },
+    build: {
+      // Textes de licence des librairies, à distribuer avec l'appli (imposé par MIT, ISC…).
+      // Celle de la police Geist est dans public/geist-license.txt
+      license: { fileName: 'licenses.md' },
+    },
     server: {
       proxy: {
         // En développement, toutes les requêtes /api/... sont transmises à l'API
