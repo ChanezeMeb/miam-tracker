@@ -38,6 +38,10 @@ export function PrivacyPage() {
           Toi seul·e. Les administratrices voient seulement les informations de ton compte (prénom,
           pseudo, email), jamais tes pesées, tes repas ni ton profil santé.
         </p>
+        <p>
+          Seule exception : les aliments que tu crées rejoignent la liste commune et sont visibles
+          par tout le monde, sans ton nom.
+        </p>
       </section>
 
       <section className="flex flex-col gap-2">

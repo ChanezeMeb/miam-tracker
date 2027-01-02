@@ -28,6 +28,11 @@ describe('foodInputSchema', () => {
     expect(food).toMatchObject({ kcal: 53, proteinG: 0.3, fiberG: null, brand: null });
   });
 
+  it('accepte un texte absent : « non renseigné », comme un champ vide', () => {
+    const { brand: _brand, servingLabel: _label, ...partial } = apple;
+    expect(foodInputSchema.parse(partial)).toMatchObject({ brand: null, servingLabel: null });
+  });
+
   it('refuse un aliment sans calories (jamais 0 par défaut)', () => {
     expect(errorFields({ ...apple, kcal: '' })).toEqual(['kcal']);
     expect(errorFields({ ...apple, kcal: null })).toEqual(['kcal']);

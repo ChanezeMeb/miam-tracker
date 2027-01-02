@@ -5,7 +5,8 @@ import { nutritionSchema } from './nutritionSchema.js';
 // Marge pour les arrondis des étiquettes
 const ROUNDING_G = 1;
 
-const emptyToNull = (value: string | null) => value || null;
+// Champ absent ou vide = « non renseigné » (comme les nombres, jamais une chaîne vide)
+const emptyToNull = (value: string | null | undefined) => value || null;
 
 // Création d'un aliment par une personne connectée
 export const foodInputSchema = nutritionSchema
@@ -15,12 +16,12 @@ export const foodInputSchema = nutritionSchema
       .trim()
       .min(2, 'Donne un nom à cet aliment')
       .max(120, '120 caractères maximum'),
-    brand: z.string().trim().max(80, '80 caractères maximum').nullable().transform(emptyToNull),
+    brand: z.string().trim().max(80, '80 caractères maximum').nullish().transform(emptyToNull),
     servingLabel: z
       .string()
       .trim()
       .max(40, '40 caractères maximum')
-      .nullable()
+      .nullish()
       .transform(emptyToNull),
     servingG: optionalAmount(1, 2000, 'Entre 1 et 2000 g'),
   })
