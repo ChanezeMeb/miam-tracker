@@ -191,16 +191,33 @@ describe('Email et pseudo', () => {
 });
 
 describe('Compte désactivé', () => {
-  it('perd les sessions déjà ouvertes', async () => {
+  it('ne peut plus rien modifier, mais peut toujours supprimer son compte', async () => {
     const cookies = await signUp('lou');
-    const { id } = await prisma.user.update({
+    await prisma.user.update({
       where: { email: testEmail('lou') },
       data: { disabledAt: new Date() },
     });
 
+    // La session reste lisible : le front peut prévenir la personne
     const session = await request(app).get('/api/auth/get-session').set('Cookie', cookies);
-    expect(session.status).toBe(403);
-    expect(await prisma.session.count({ where: { userId: id } })).toBe(0);
+    expect(session.status).toBe(200);
+    expect(session.body.user.disabledAt).not.toBeNull();
+
+    const update = await request(app)
+      .post('/api/auth/update-user')
+      .set('Cookie', cookies)
+      .set('Origin', env.betterAuthUrl)
+      .send({ pseudo: testPseudo('lou-bis') });
+    expect(update.status).toBe(403);
+
+    // Droit à l'effacement : il survit à la désactivation
+    const deleted = await request(app)
+      .post('/api/auth/delete-user')
+      .set('Cookie', cookies)
+      .set('Origin', env.betterAuthUrl)
+      .send({ password });
+    expect(deleted.status).toBe(200);
+    expect(await prisma.user.findUnique({ where: { email: testEmail('lou') } })).toBeNull();
   });
 
   it('ne peut plus se connecter', async () => {

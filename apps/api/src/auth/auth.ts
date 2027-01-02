@@ -5,6 +5,10 @@ import { env } from '../config/env.js';
 import { prisma } from '../db/prisma.js';
 import { checkPseudo } from './checkPseudo.js';
 
+// Chemins Better Auth encore ouverts à un compte désactivé.
+// La connexion y figure car elle est refusée plus bas, à la création de la session.
+const allowedWhenDisabled = ['/sign-in/email', '/get-session', '/sign-out', '/delete-user'];
+
 export const auth = betterAuth({
   secret: env.betterAuthSecret,
   baseURL: env.betterAuthUrl,
@@ -59,12 +63,11 @@ export const auth = betterAuth({
         throw new APIError('FORBIDDEN', { message: 'Inscription sur invitation uniquement' });
       }
 
-      // Compte désactivé alors qu'il était connecté : on ferme toutes ses sessions.
-      // La connexion, elle, est vérifiée à la création de la session (plus bas).
-      if (ctx.path !== '/sign-in/email') {
+      // Un compte désactivé garde le droit de partir : voir sa session (pour être
+      // prévenu), se déconnecter et supprimer ses données (RGPD). Tout le reste est refusé.
+      if (!allowedWhenDisabled.includes(ctx.path)) {
         const session = await getSessionFromCtx(ctx, { disableRefresh: true });
         if (session?.user.disabledAt) {
-          await prisma.session.deleteMany({ where: { userId: session.user.id } });
           throw new APIError('FORBIDDEN', {
             message: 'Compte désactivé',
             code: 'ACCOUNT_DISABLED',
