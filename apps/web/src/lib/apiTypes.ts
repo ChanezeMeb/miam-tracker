@@ -1,4 +1,13 @@
-import type { ActivityLevel, GoalType, Macros, Meal, Nutrition, Sex, Targets } from '@miam/shared';
+import type {
+  ActivityLevel,
+  GoalType,
+  Macros,
+  Meal,
+  MeasurementInput,
+  Nutrition,
+  Sex,
+  Targets,
+} from '@miam/shared';
 
 // Formes des réponses de l'API utilisées par le front
 export type WeightEntry = {
@@ -39,6 +48,9 @@ export type Food = Nutrition & {
   servingG: number | null;
   isMine: boolean;
 };
+
+// Mensurations d'un jour, en cm ; null = pas mesuré
+export type BodyMeasurement = MeasurementInput & { date: string };
 
 // Produit de marque trouvé chez Open Food Facts, pas encore dans notre base
 export type Product = Nutrition & {

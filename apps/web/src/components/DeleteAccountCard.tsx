@@ -35,7 +35,8 @@ export function DeleteAccountCard() {
       <CardHeader>
         <CardTitle>Supprimer mon compte</CardTitle>
         <CardDescription>
-          Ton compte et toutes tes données (profil, pesées, repas) seront effacés définitivement.
+          Ton compte et toutes tes données (profil, pesées, mensurations, repas) seront effacés
+          définitivement.
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -1,5 +1,6 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Notice } from '@/components/Notice';
 import { WeightChart } from '@/components/WeightChart';
 import { WeightForm } from '@/components/WeightForm';
@@ -128,6 +129,17 @@ export function WeightPage() {
       )}
 
       {latest && <GoalProgress entries={entries} profile={profile.data} />}
+
+      <Link
+        to="/poids/mensurations"
+        className="flex items-center gap-3 rounded-[18px] bg-card px-4 py-3 text-foreground no-underline"
+      >
+        <span className="flex flex-1 flex-col gap-0.5">
+          <span className="text-[15px] font-semibold">Mensurations</span>
+          <span className="text-sm text-muted-foreground">Tour de taille, hanches, bras...</span>
+        </span>
+        <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+      </Link>
 
       {entries.length > 0 && (
         <section className="flex flex-col gap-2">

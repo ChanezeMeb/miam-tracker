@@ -10,6 +10,7 @@ import { GoalPage } from '@/pages/GoalPage';
 import { HomePage } from '@/pages/HomePage';
 import { LoginPage } from '@/pages/LoginPage';
 import { MealEntryPage } from '@/pages/MealEntryPage';
+import { MeasurementsPage } from '@/pages/MeasurementsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PrivacyPage } from '@/pages/PrivacyPage';
 import { WeightPage } from '@/pages/WeightPage';
@@ -33,6 +34,7 @@ const router = createBrowserRouter([
           { path: '/aliments/:id', element: <FoodPage /> },
           { path: '/repas/:id', element: <MealEntryPage /> },
           { path: '/poids', element: <WeightPage /> },
+          { path: '/poids/mensurations', element: <MeasurementsPage /> },
           { path: '/objectif', element: <GoalPage /> },
           { path: '/compte', element: <AccountPage /> },
         ],

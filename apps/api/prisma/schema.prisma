@@ -39,8 +39,9 @@ model User {
   accounts           Account[]
   profile            UserProfile?
   weightEntries      WeightEntry[]
-  createdInvitations Invitation[]   @relation("InvitationCreatedBy")
-  usedInvitations    Invitation[]   @relation("InvitationUsedBy")
+  bodyMeasurements   BodyMeasurement[]
+  createdInvitations Invitation[]      @relation("InvitationCreatedBy")
+  usedInvitations    Invitation[]      @relation("InvitationUsedBy")
   createdFoods       Food[]
   foodLogEntries     FoodLogEntry[]
 
@@ -174,6 +175,25 @@ model WeightEntry {
 
   @@unique([userId, date])
   @@map("weight_entries")
+}
+
+// Mensurations en cm, toutes facultatives : une ligne par jour et par user
+model BodyMeasurement {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  date      DateTime @db.Date
+  waistCm   Float?   @map("waist_cm")
+  hipsCm    Float?   @map("hips_cm")
+  chestCm   Float?   @map("chest_cm")
+  armCm     Float?   @map("arm_cm")
+  thighCm   Float?   @map("thigh_cm")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@map("body_measurements")
 }
 
 // ---------------------------------------------------------------------------
