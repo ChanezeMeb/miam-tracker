@@ -1,9 +1,12 @@
 import {
-  activityFactors,
   activityLevels,
+  birthDateSchema,
   computeBmi,
   computeTargets,
+  isGoalReached,
+  isMinor,
   maxLossRate,
+  roundWeightKg,
   type ActivityLevel,
   type GoalType,
   type Sex,
@@ -129,26 +132,45 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
 
   const heightCm = parseNumber(form.heightCm);
   const bmi = weightKg && heightCm && heightCm >= 100 ? computeBmi(weightKg, heightCm) : null;
+  // Avant 18 ans : budget de maintien seulement, sans objectif de poids ni IMC
+  const minor = form.birthDate !== '' && isMinor(form.birthDate, todayIsoDate());
+  const goalType = minor ? 'maintain' : form.goalType;
   const lossMax = bmi === null ? 0.5 : maxLossRate(bmi);
   // Rythme envoyé : celui choisi, ramené au maximum autorisé pour une perte
   const requestedRate = form.weeklyRateKg ?? 0.25;
   const weeklyRateKg =
-    form.goalType === 'maintain'
+    goalType === 'maintain'
       ? null
-      : form.goalType === 'lose' && lossMax !== null
+      : goalType === 'lose' && lossMax !== null
         ? Math.min(requestedRate, lossMax)
         : requestedRate;
 
+  // Poids visé pris en compte seulement s'il est déjà enregistré : il peut alors être atteint.
+  // Un nouveau poids visé dans le mauvais sens est refusé à l'enregistrement.
+  const savedTargetKg =
+    profile?.goalType === goalType &&
+    profile.targetWeightKg !== null &&
+    roundWeightKg(profile.targetWeightKg) === parseNumber(form.targetWeightKg)
+      ? roundWeightKg(profile.targetWeightKg)
+      : null;
+  // Objectif atteint : le budget passe en maintien, le rythme n'a plus d'effet
+  const goalReached = isGoalReached({ goalType, targetWeightKg: savedTargetKg, weightKg });
+
   // Aperçu du calcul en direct (l'API refait le même calcul à l'enregistrement)
   const preview =
-    weightKg && form.sex && heightCm && heightCm >= 100 && form.birthDate
+    weightKg &&
+    form.sex &&
+    heightCm &&
+    heightCm >= 100 &&
+    birthDateSchema(todayIsoDate()).safeParse(form.birthDate).success
       ? computeTargets({
           sex: form.sex,
           birthDate: form.birthDate,
           heightCm,
           activityLevel: form.activityLevel,
-          goalType: form.goalType,
+          goalType,
           weeklyRateKg,
+          targetWeightKg: savedTargetKg,
           weightKg,
           today: todayIsoDate(),
         })
@@ -166,10 +188,9 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
           sex: form.sex,
           heightCm: parseNumber(form.heightCm),
           activityLevel: form.activityLevel,
-          goalType: form.goalType,
+          goalType,
           weeklyRateKg,
-          targetWeightKg:
-            form.goalType === 'maintain' ? null : normalizeNumber(form.targetWeightKg),
+          targetWeightKg: goalType === 'maintain' ? null : normalizeNumber(form.targetWeightKg),
           addExerciseCalories: form.addExerciseCalories,
         },
       });
@@ -191,7 +212,7 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
       <section className="flex flex-col gap-4 rounded-[18px] bg-card p-4">
         <p className="text-sm text-muted-foreground">
           Poids actuel {formatKg(weightKg)}
-          {bmi !== null && ` · IMC ${formatNumber(bmi, 1)}`}
+          {bmi !== null && !minor && ` · IMC ${formatNumber(bmi, 1)}`}
         </p>
         <div className="flex flex-col gap-1.5">
           <Label id="sex-label">Sexe (pour la formule de calcul)</Label>
@@ -243,23 +264,26 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
         </div>
       </section>
 
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-semibold text-[#4b3f36]">Je veux</span>
-        <SegmentedControl
-          label="Type d'objectif"
-          value={form.goalType}
-          onChange={(goalType) => update('goalType', goalType)}
-          options={goalOptions}
-        />
-      </div>
+      {!minor && (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-semibold text-[#4b3f36]">Je veux</span>
+          <SegmentedControl
+            label="Type d'objectif"
+            value={form.goalType}
+            onChange={(goalType) => update('goalType', goalType)}
+            options={goalOptions}
+          />
+        </div>
+      )}
 
-      {form.goalType !== 'maintain' && (
+      {goalType !== 'maintain' && (
         <div className="flex flex-col gap-3">
           <span className="text-sm font-semibold text-[#4b3f36]">Rythme</span>
           <div className="grid grid-cols-2 gap-2">
             {([0.25, 0.5] as const).map((rate) => {
-              const disabled = form.goalType === 'lose' && (lossMax === null || rate > lossMax);
-              const selected = weeklyRateKg === rate;
+              const disabled =
+                goalReached || (goalType === 'lose' && (lossMax === null || rate > lossMax));
+              const selected = !goalReached && weeklyRateKg === rate;
               return (
                 <button
                   key={rate}
@@ -301,14 +325,14 @@ function GoalForm({ profile, weightKg, onSaved }: GoalFormProps) {
         <section className="flex flex-col gap-2 rounded-[18px] bg-secondary p-4 text-sm">
           <Row label="Métabolisme de base" value={`${formatNumber(preview.bmr)} kcal`} />
           <Row
-            label={`Dépense avec activité (× ${formatNumber(activityFactors[form.activityLevel], 3).replace(/0+$/, '')})`}
+            label={`Dépense avec activité (× ${formatNumber(preview.activityFactor, 3).replace(/0+$/, '')})`}
             value={`${formatNumber(preview.tdee)} kcal`}
           />
           <Row
             label={
-              form.goalType === 'lose'
+              goalType === 'lose' && preview.weeklyRateKg > 0
                 ? `Déficit pour ${formatNumber(preview.weeklyRateKg, 2)} kg / semaine`
-                : form.goalType === 'gain'
+                : goalType === 'gain' && preview.weeklyRateKg > 0
                   ? `Surplus pour ${formatNumber(preview.weeklyRateKg, 2)} kg / semaine`
                   : 'Ajustement'
             }

@@ -27,7 +27,7 @@ model User {
   emailVerified Boolean   @default(false) @map("email_verified")
   firstName     String    @map("first_name")
   lastName      String?   @map("last_name")
-  pseudo        String
+  pseudo        String    @unique @db.Citext // unique sans tenir compte des majuscules
   image         String? // imposé par Better Auth, inutilisé
   role          Role      @default(user)
   consentAt     DateTime  @map("consent_at")
