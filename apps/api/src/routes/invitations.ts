@@ -18,6 +18,33 @@ invitationsRouter.post('/', requireAuth, requireRole('admin'), async (req, res) 
   res.status(201).json(invitation);
 });
 
+// Invitations en attente : le code n'est plus lisible, il est stocké haché
+invitationsRouter.get('/', requireAuth, requireRole('admin'), async (_req, res) => {
+  const invitations = await prisma.invitation.findMany({
+    where: { usedAt: null, expiresAt: { gt: new Date() } },
+    select: { id: true, createdAt: true, expiresAt: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  res.json({ invitations });
+});
+
+// Annule une invitation pas encore utilisée (lien perdu ou envoyé à la mauvaise personne)
+invitationsRouter.delete<{ id: string }>(
+  '/:id',
+  requireAuth,
+  requireRole('admin'),
+  async (req, res) => {
+    const { count } = await prisma.invitation.deleteMany({
+      where: { id: req.params.id, usedAt: null },
+    });
+    if (count === 0) {
+      res.status(404).json({ error: 'Invitation introuvable ou déjà utilisée' });
+      return;
+    }
+    res.status(204).end();
+  },
+);
+
 // Un proche crée son compte avec un code d'invitation
 invitationsRouter.post('/accept', validateBody(acceptInvitationSchema), async (req, res) => {
   const { code, email, password, firstName, lastName, pseudo } = req.body as AcceptInvitationInput;

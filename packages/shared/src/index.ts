@@ -39,6 +39,7 @@ export { birthDateSchema } from './schemas/birthDate.js';
 export { healthResponseSchema, type HealthResponse } from './schemas/healthResponse.js';
 export { profileInputSchema, type ProfileInput } from './schemas/profileInput.js';
 export { pseudoSchema } from './schemas/pseudo.js';
+export { userStatusSchema, type UserStatus } from './schemas/userStatus.js';
 export {
   weightDateSchema,
   weightEntryInputSchema,

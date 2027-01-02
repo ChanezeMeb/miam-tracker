@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { DeleteAccountCard } from '@/components/DeleteAccountCard';
 import { FormField } from '@/components/FormField';
 import { PageHeader } from '@/components/PageHeader';
@@ -54,7 +54,12 @@ export function AccountPage() {
             {user.role === 'admin' && ' · admin'}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-wrap gap-2">
+          {user.role === 'admin' && (
+            <Button asChild>
+              <Link to="/admin">Administration</Link>
+            </Button>
+          )}
           <Button variant="outline" onClick={signOut}>
             Se déconnecter
           </Button>
