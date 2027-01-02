@@ -1,11 +1,12 @@
 import { type FormEvent, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { FormField } from '@/components/FormField';
 import { Notice } from '@/components/Notice';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { ApiError, apiFetch } from '@/lib/apiFetch';
 import type { Food } from '@/lib/apiTypes';
+import { mealContextSearch, readMealContext } from '@/lib/mealContext';
 
 const mainFields = [
   { name: 'proteinG', label: 'Protéines (g)' },
@@ -23,6 +24,7 @@ const detailFields = [
 // Création d'un aliment : seuls le nom et les calories sont obligatoires
 export function CreateFoodPage() {
   const navigate = useNavigate();
+  const contextSearch = mealContextSearch(readMealContext(useSearchParams()[0]));
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -37,7 +39,10 @@ export function CreateFoodPage() {
     setFieldErrors({});
     try {
       const { food } = await apiFetch<{ food: Food }>('/foods', { method: 'POST', body });
-      await navigate(`/aliments/${food.id}`, { replace: true, state: { created: true } });
+      await navigate(`/aliments/${food.id}${contextSearch}`, {
+        replace: true,
+        state: { created: true },
+      });
     } catch (err) {
       if (err instanceof ApiError) setFieldErrors(err.fields);
       setError(err instanceof Error ? err.message : 'Une erreur est survenue, réessaie.');
@@ -59,7 +64,7 @@ export function CreateFoodPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Créer un aliment" backTo="/aliments" />
+      <PageHeader title="Créer un aliment" backTo={`/aliments${contextSearch}`} />
       <Notice variant="info">
         Ton aliment sera visible par tout le monde, sans ton nom. Recopie les valeurs pour 100 g de
         l'étiquette.

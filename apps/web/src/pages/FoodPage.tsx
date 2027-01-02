@@ -1,32 +1,40 @@
 import { hasUnusualValues } from '@miam/shared';
-import { useLocation, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+import { MealEntryForm, type MealEntryValues } from '@/components/MealEntryForm';
 import { Notice } from '@/components/Notice';
 import { PageHeader } from '@/components/PageHeader';
 import { useApiData } from '@/hooks/useApiData';
+import { apiFetch } from '@/lib/apiFetch';
 import type { Food } from '@/lib/apiTypes';
 import { foodSourceLabel } from '@/lib/foodSourceLabel';
-import { formatNumber } from '@/lib/format';
+import { formatLongDate, formatNumber, todayIsoDate } from '@/lib/format';
+import { formatGrams } from '@/lib/formatGrams';
+import { mealContextSearch, mealForHour, readMealContext } from '@/lib/mealContext';
+import { toMealLabels } from '@/lib/mealLabels';
 import { cn } from '@/lib/utils';
 
-// Jusqu'à une décimale, sans zéro inutile : 11,3 g · 4 g
-function formatGrams(value: number | null): string {
-  if (value === null) return 'non renseigné';
-  const rounded = Math.round(value * 10) / 10;
-  return `${formatNumber(rounded, Number.isInteger(rounded) ? 0 : 1)} g`;
-}
-
-// Fiche d'un aliment : valeurs pour 100 g, portion et source
+// Fiche d'un aliment : valeurs pour 100 g, ajout à un repas et source
 export function FoodPage() {
   const { id = '' } = useParams();
   const { data, error } = useApiData<{ food: Food }>(`/foods/${encodeURIComponent(id)}`);
   const state = useLocation().state as { created?: boolean; query?: string } | null;
+  const navigate = useNavigate();
+  const context = readMealContext(useSearchParams()[0]);
   const food = data?.food;
+
+  async function addToMeal(values: MealEntryValues) {
+    await apiFetch('/food-log', {
+      method: 'POST',
+      body: { ...values, foodId: id, date: context.date },
+    });
+    await navigate(`/${mealContextSearch({ meal: null, date: context.date })}`);
+  }
 
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
         title={food?.name ?? 'Aliment'}
-        backTo={state?.query ? `/aliments?q=${encodeURIComponent(state.query)}` : '/aliments'}
+        backTo={`/aliments${mealContextSearch(context, state?.query)}`}
       />
 
       {error && <Notice variant="warning">{error}</Notice>}
@@ -55,6 +63,24 @@ export function FoodPage() {
               l'as sous la main.
             </Notice>
           )}
+
+          {context.date !== todayIsoDate() && (
+            <p className="text-sm text-muted-foreground">
+              Ajout pour : {formatLongDate(context.date)}
+            </p>
+          )}
+          <MealEntryForm
+            macrosPer100g={food}
+            serving={
+              food.servingLabel && food.servingG
+                ? { label: food.servingLabel, grams: food.servingG }
+                : null
+            }
+            initialMeal={context.meal ?? mealForHour(new Date().getHours())}
+            initialQuantityG={food.servingG ?? 100}
+            submitLabel={(meal) => `Ajouter ${toMealLabels[meal]}`}
+            onSubmit={addToMeal}
+          />
 
           <dl className="flex flex-col gap-3 rounded-[20px] bg-card p-5 text-sm">
             <Row label="Protéines" value={food.proteinG} main />

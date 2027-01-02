@@ -1,7 +1,8 @@
 import { type FormEvent, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { DeleteAccountCard } from '@/components/DeleteAccountCard';
 import { FormField } from '@/components/FormField';
+import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { authClient } from '@/lib/authClient';
@@ -9,6 +10,8 @@ import { authErrorMessage } from '@/lib/authErrorMessage';
 
 export function AccountPage() {
   const navigate = useNavigate();
+  // Retour à l'écran d'où l'on vient (Aujourd'hui ou Objectif)
+  const state = useLocation().state as { from?: string } | null;
   const { data: session } = authClient.useSession();
   const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
 
@@ -40,8 +43,8 @@ export function AccountPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 pt-6">
-      <h1 className="text-3xl font-semibold">Mon compte</h1>
+    <div className="flex flex-col gap-4">
+      <PageHeader title="Mon compte" backTo={state?.from ?? '/'} />
 
       <Card>
         <CardHeader>

@@ -1,4 +1,18 @@
 // Point d'entrée du paquet partagé : tout ce que le front et l'API peuvent importer
+export {
+  foodLogInputSchema,
+  foodLogUpdateSchema,
+  type FoodLogInput,
+  type FoodLogUpdate,
+} from './foodLog/foodLogInput.js';
+export {
+  scaleMacros,
+  sumMacros,
+  type Macros,
+  type MacrosTotal,
+  type MacroTotal,
+} from './foodLog/macros.js';
+export { meals, type Meal } from './foodLog/meals.js';
 export { barcodeSchema, productChoiceSchema, type ProductChoice } from './foods/barcodeSchema.js';
 export { foodInputSchema, type FoodInput } from './foods/foodInput.js';
 export { foodSearchSchema, MIN_SEARCH_LENGTH } from './foods/foodSearchSchema.js';

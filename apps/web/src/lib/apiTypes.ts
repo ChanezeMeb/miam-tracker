@@ -1,4 +1,4 @@
-import type { ActivityLevel, GoalType, Nutrition, Sex, Targets } from '@miam/shared';
+import type { ActivityLevel, GoalType, Macros, Meal, Nutrition, Sex, Targets } from '@miam/shared';
 
 // Formes des réponses de l'API utilisées par le front
 export type WeightEntry = {
@@ -45,4 +45,13 @@ export type Product = Nutrition & {
   barcode: string;
   name: string;
   brand: string | null;
+};
+
+// Une ligne du journal : valeurs pour la quantité mangée
+export type FoodLogEntry = Macros & {
+  id: string;
+  date: string;
+  meal: Meal;
+  foodName: string;
+  quantityG: number;
 };
