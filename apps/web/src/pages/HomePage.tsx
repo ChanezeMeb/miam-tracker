@@ -28,6 +28,7 @@ export function HomePage() {
         </h1>
         <Link
           to="/compte"
+          state={{ from: `/${mealContextSearch({ meal: null, date })}` }}
           aria-label="Mon compte"
           className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary font-semibold text-secondary-foreground no-underline"
         >

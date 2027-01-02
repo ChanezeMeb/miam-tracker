@@ -97,6 +97,7 @@ export function GoalPage() {
 
       <Link
         to="/compte"
+        state={{ from: '/objectif' }}
         className="flex items-center gap-3 rounded-[18px] bg-card px-4 py-3 text-foreground no-underline"
       >
         <span className="flex flex-1 flex-col gap-0.5">
