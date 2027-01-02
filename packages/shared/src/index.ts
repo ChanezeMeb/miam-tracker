@@ -6,13 +6,17 @@ export { computeBmr, type Sex } from './nutrition/computeBmr.js';
 export {
   computeTargets,
   HEALTHY_MAX_BMI,
+  isGoalReached,
   maxLossRate,
   UNDERWEIGHT_BMI,
   type GoalType,
   type Targets,
   type TargetsInput,
 } from './nutrition/computeTargets.js';
+export { isMinor } from './nutrition/isMinor.js';
+export { roundWeightKg } from './nutrition/roundWeightKg.js';
 export { acceptInvitationSchema, type AcceptInvitationInput } from './schemas/acceptInvitation.js';
+export { birthDateSchema } from './schemas/birthDate.js';
 export { healthResponseSchema, type HealthResponse } from './schemas/healthResponse.js';
 export { profileInputSchema, type ProfileInput } from './schemas/profileInput.js';
 export { pseudoSchema } from './schemas/pseudo.js';

@@ -8,6 +8,10 @@ export function fromIsoDate(isoDate: string): Date {
   return new Date(`${isoDate}T00:00:00.000Z`);
 }
 
+// Jour courant à Paris : le front raisonne dans le fuseau de l'appareil. En UTC,
+// les deux ne seraient pas d'accord entre minuit et 1h (2h l'été).
+const parisDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
+
 export function todayIsoDate(): string {
-  return toIsoDate(new Date());
+  return parisDay.format(new Date());
 }
