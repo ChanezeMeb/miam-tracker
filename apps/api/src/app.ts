@@ -8,6 +8,7 @@ import { foodLogRouter } from './routes/foodLog.js';
 import { foodsRouter } from './routes/foods.js';
 import { healthRouter } from './routes/health.js';
 import { invitationsRouter } from './routes/invitations.js';
+import { measurementsRouter } from './routes/measurements.js';
 import { profileRouter } from './routes/profile.js';
 import { weightsRouter } from './routes/weights.js';
 
@@ -27,6 +28,7 @@ export function createApp(): Express {
   app.use('/api/foods', foodsRouter);
   app.use('/api/health', healthRouter);
   app.use('/api/invitations', invitationsRouter);
+  app.use('/api/measurements', measurementsRouter);
   app.use('/api/profile', profileRouter);
   app.use('/api/weights', weightsRouter);
 

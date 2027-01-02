@@ -36,7 +36,7 @@ export function PrivacyPage() {
         <h2 className="text-xl font-semibold">Qui peut les voir</h2>
         <p>
           Toi seul·e. Les administratrices voient seulement les informations de ton compte (prénom,
-          pseudo, email), jamais tes pesées, tes repas ni ton profil santé.
+          pseudo, email), jamais tes pesées, tes mensurations, tes repas ni ton profil santé.
         </p>
         <p>
           Seule exception : les aliments que tu crées rejoignent la liste commune et sont visibles

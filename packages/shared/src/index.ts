@@ -18,6 +18,13 @@ export { foodInputSchema, type FoodInput } from './foods/foodInput.js';
 export { foodSearchSchema, MIN_SEARCH_LENGTH } from './foods/foodSearchSchema.js';
 export { hasUnusualValues } from './foods/hasUnusualValues.js';
 export { nutritionSchema, type Nutrition } from './foods/nutritionSchema.js';
+export {
+  measurementInputSchema,
+  measures,
+  type Measure,
+  type MeasurementInput,
+} from './measurements/measurementInput.js';
+export { measureTrend, type MeasureTrend } from './measurements/measureTrend.js';
 export { activityFactors, activityLevels, type ActivityLevel } from './nutrition/activityLevels.js';
 export { computeAge } from './nutrition/computeAge.js';
 export { computeBmi } from './nutrition/computeBmi.js';
