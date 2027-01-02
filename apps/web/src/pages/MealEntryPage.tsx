@@ -18,6 +18,7 @@ export function MealEntryPage() {
   const path = `/food-log/${encodeURIComponent(id)}`;
   const { data, error } = useApiData<{ entry: FoodLogEntry }>(path);
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const [removing, setRemoving] = useState(false);
   const entry = data?.entry;
   const dayPath = entry ? `/${mealContextSearch({ meal: null, date: entry.date })}` : '/';
 
@@ -27,12 +28,17 @@ export function MealEntryPage() {
   }
 
   async function remove() {
-    if (!entry || !window.confirm(`Retirer « ${entry.foodName} » de ce repas ?`)) return;
+    if (!entry || removing || !window.confirm(`Retirer « ${entry.foodName} » de ce repas ?`)) {
+      return;
+    }
     setRemoveError(null);
+    // Sans ça, un double clic envoie deux suppressions et la seconde répond « introuvable »
+    setRemoving(true);
     try {
       await apiFetch(path, { method: 'DELETE' });
     } catch (err) {
       setRemoveError(err instanceof Error ? err.message : 'Une erreur est survenue, réessaie.');
+      setRemoving(false);
       return;
     }
     await navigate(dayPath);
@@ -55,8 +61,13 @@ export function MealEntryPage() {
             onSubmit={save}
           />
           {removeError && <Notice variant="warning">{removeError}</Notice>}
-          <Button variant="ghost" className="h-11 rounded-full" onClick={remove}>
-            Retirer de ce repas
+          <Button
+            variant="ghost"
+            className="h-11 rounded-full"
+            disabled={removing}
+            onClick={remove}
+          >
+            {removing ? 'Suppression...' : 'Retirer de ce repas'}
           </Button>
         </>
       )}

@@ -57,6 +57,13 @@ export function FoodPage() {
             )}
           </section>
 
+          {hasUnusualValues(food) && (
+            <Notice variant="info">
+              Les calories et les macros ne collent pas tout à fait. Vérifie sur l'emballage si tu
+              l'as sous la main.
+            </Notice>
+          )}
+
           {context.date !== todayIsoDate() && (
             <p className="text-sm text-muted-foreground">
               Ajout pour : {formatLongDate(context.date)}
@@ -74,13 +81,6 @@ export function FoodPage() {
             submitLabel={(meal) => `Ajouter ${toMealLabels[meal]}`}
             onSubmit={addToMeal}
           />
-
-          {hasUnusualValues(food) && (
-            <Notice variant="info">
-              Les calories et les macros ne collent pas tout à fait. Vérifie sur l'emballage si tu
-              l'as sous la main.
-            </Notice>
-          )}
 
           <dl className="flex flex-col gap-3 rounded-[20px] bg-card p-5 text-sm">
             <Row label="Protéines" value={food.proteinG} main />
