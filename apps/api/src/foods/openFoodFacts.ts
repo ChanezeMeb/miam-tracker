@@ -28,7 +28,11 @@ async function getJson(url: URL): Promise<{ status: number; body: unknown }> {
 
 function assertAllowed(allowed: boolean): void {
   if (!allowed) {
-    throw new FoodApiError('Trop de recherches en même temps. Réessaie dans une minute.', 429);
+    // La limite est commune à toute l'appli : ne pas laisser croire que la personne en fait trop
+    throw new FoodApiError(
+      'L’appli interroge beaucoup Open Food Facts en ce moment. Réessaie dans une minute.',
+      429,
+    );
   }
 }
 

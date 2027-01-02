@@ -4,7 +4,13 @@ import { toIsoDate, todayIsoDate } from '../utils/isoDate.js';
 
 type ProfileFields = Pick<
   UserProfile,
-  'birthDate' | 'sex' | 'heightCm' | 'activityLevel' | 'goalType' | 'weeklyRateKg'
+  | 'birthDate'
+  | 'sex'
+  | 'heightCm'
+  | 'activityLevel'
+  | 'goalType'
+  | 'weeklyRateKg'
+  | 'targetWeightKg'
 >;
 
 // Calcule les besoins et l'objectif d'un profil avec un poids donné
@@ -16,6 +22,7 @@ export function profileTargets(profile: ProfileFields, weightKg: number): Target
     activityLevel: profile.activityLevel,
     goalType: profile.goalType,
     weeklyRateKg: profile.weeklyRateKg,
+    targetWeightKg: profile.targetWeightKg,
     weightKg,
     today: todayIsoDate(),
   });

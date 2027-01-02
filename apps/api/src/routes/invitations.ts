@@ -67,6 +67,29 @@ invitationsRouter.post('/accept', validateBody(acceptInvitationSchema), async (r
       res.status(409).json({ error: 'Un compte existe déjà avec cette adresse email' });
       return;
     }
+    if (await isPseudoTaken(error, pseudo)) {
+      res
+        .status(409)
+        .json({ error: 'Données invalides', fields: { pseudo: 'Ce pseudo est déjà pris' } });
+      return;
+    }
     throw error;
   }
 });
+
+// Pseudo déjà pris : soit checkPseudo l'a vu avant l'insertion, soit deux inscriptions
+// simultanées sont passées en même temps et c'est l'index unique qui a tranché — Better
+// Auth masque alors l'erreur Prisma derrière un FAILED_TO_CREATE_USER, d'où la relecture.
+async function isPseudoTaken(error: unknown, pseudo: string): Promise<boolean> {
+  if (!(error instanceof APIError) || error.body?.code === undefined) {
+    return false;
+  }
+  if (error.body.code === 'PSEUDO_TAKEN') {
+    return true;
+  }
+  if (error.body.code !== 'FAILED_TO_CREATE_USER') {
+    return false;
+  }
+  const owner = await prisma.user.findUnique({ where: { pseudo }, select: { id: true } });
+  return owner !== null;
+}
